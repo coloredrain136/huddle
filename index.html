@@ -300,6 +300,32 @@ input[type=date].input,input[type=time].input{display:flex;align-items:center}
 .addrow{display:flex;gap:8px;margin-top:6px}
 .addrow .input{flex:1;min-width:0}
 .sysline{align-self:center;max-width:92%;text-align:center;font-size:14px;font-weight:700;color:var(--ink-2);background:rgba(255,255,255,.65);padding:8px 14px;border-radius:14px;margin:4px 0;animation:msgIn .35s var(--spring) both}
+.art.photo{background-size:cover;background-position:center}
+.art.photo::after{background:linear-gradient(to bottom,rgba(0,0,0,.18),transparent 40%)}
+.picrow{display:flex;gap:12px;align-items:stretch}
+.picprev{flex:1;min-width:0;border-radius:18px;overflow:hidden;box-shadow:0 4px 14px -6px rgba(110,60,15,.3)}
+.picprev .art{height:112px}.picprev .art .big{font-size:56px}
+.picbtns{display:flex;flex-direction:column;gap:8px;flex:none;width:132px}
+.picbtns .btn{min-height:48px;font-size:15px;padding:0 10px}
+.tgrid.looks .tile.on{box-shadow:0 0 0 3px var(--amber)}
+.cal-m{margin-bottom:16px}
+.cal-m h3{font-size:17px;margin:2px 2px 10px}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal-g .dow{text-align:center;font-size:13px;font-weight:800;color:var(--ink-3);padding-bottom:2px}
+.rday{aspect-ratio:1;min-height:40px;border-radius:12px;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:800;font-size:16px;position:relative;background:rgba(255,255,255,.75);transition:transform .2s var(--spring),border-color .2s,background .2s}
+.rday:active{transform:scale(.92)}
+.rday small{font-size:11px;font-weight:850;line-height:1;color:var(--going)}
+.rday.on{border-color:var(--going)}
+.rday.on::after{content:"✓";position:absolute;top:1px;right:4px;font-size:11px;font-weight:900;color:var(--going)}
+.rday.out{background:transparent;color:var(--ink-3);opacity:.35}
+.rday.past{opacity:.4;pointer-events:none}
+.rday.top{box-shadow:0 0 0 3px var(--amber-soft)}
+.quick{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.quick button{min-height:42px;padding:0 14px;border-radius:14px;background:#fff;font-weight:800;font-size:15px;box-shadow:0 2px 8px -4px rgba(110,60,15,.25)}
+.best-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.75);margin-bottom:8px;flex-wrap:wrap}
+.best-row .n{flex:1;min-width:150px;font-weight:800}
+.best-row .n small{display:block;font-weight:650;color:var(--ink-2);font-size:14px}
+.best-row .btn{min-height:44px;font-size:15px;padding:0 14px}
 .need-sub{font-size:15px;color:var(--amber-2);font-weight:700}
 .warn{border-radius:20px;padding:16px;background:linear-gradient(145deg,#FFF3DC,#FFE7C4);border:1px solid #F5CF96;margin-top:14px;animation:cardIn .5s var(--spring) both}
 .warn b{display:block;font-size:18px;margin-bottom:4px}
@@ -377,7 +403,7 @@ input[type=date].input,input[type=time].input{display:flex;align-items:center}
 <div id="app"></div>
 <script>
 'use strict';
-const APP_VERSION = 'huddle-4';
+const APP_VERSION = 'huddle-5';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -428,6 +454,7 @@ const addDays = (s, n) => { const d = parseDay(s); d.setDate(d.getDate() + n); r
 const daysBetween = (a, b) => Math.round((parseDay(b) - parseDay(a)) / 864e5);
 const today = () => (S.today && S.today >= ymd(new Date(Date.now() - 864e5)) ? S.today : ymd(new Date()));
 function fmtDay(s, long) { const d = parseDay(s); return long ? `${DOW_FULL[d.getDay()]}, ${MONTHS_FULL[d.getMonth()]} ${d.getDate()}` : `${DOW[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`; }
+function fmtShort(s) { const d = parseDay(s); return `${MONTHS[d.getMonth()]} ${d.getDate()}`; }
 function fmtTime(t) { if (!t) return ''; let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${pad2(m)} ${ap}`; }
 function countdown(s) {
   const n = daysBetween(today(), s);
@@ -453,11 +480,47 @@ const HOLIDAYS = [
 ];
 const BDAY = { emoji: '🎂', deco: ['🎈', '🎉', '🎁'], grad: 'linear-gradient(135deg,#FFE0EC,#FFE6C2 50%,#DDE6FF)' };
 const CUSTOM = { emoji: '🏡', deco: ['🎉', '🍕', '☀️'], grad: 'linear-gradient(135deg,#FFF0D6,#FFDAB0 55%,#F9C59C)' };
+// Generated pictures: a custom event's name picks its look (Change Look to pick another, or Use My Photo)
+const THEMES = [
+  { key: 'movie', name: 'Movie', emoji: '🍿', deco: ['🎬', '🎟️', '⭐'], grad: 'linear-gradient(135deg,#2B2A4A,#5B3F8C 55%,#D9825B)', words: ['movie', 'movies', 'film', 'cinema', 'theater', 'theatre', 'imax', 'premiere', 'doomsday', 'avengers', 'marvel', 'star wars', 'showing'] },
+  { key: 'dinner', name: 'Dinner', emoji: '🍝', deco: ['🍷', '🥖', '🕯️'], grad: 'linear-gradient(135deg,#FFE3C2,#F3B07A 55%,#D9825B)', words: ['dinner', 'supper', 'eat', 'restaurant', 'potluck', 'feast', 'lunch'] },
+  { key: 'pizza', name: 'Pizza', emoji: '🍕', deco: ['🧀', '🥤', '🍅'], grad: 'linear-gradient(135deg,#FFE7B8,#F7C277 55%,#E8915A)', words: ['pizza'] },
+  { key: 'cookout', name: 'Cookout', emoji: '🍔', deco: ['🌭', '☀️', '🔥'], grad: 'linear-gradient(135deg,#FFF0C2,#FFD08A 55%,#F2A15E)', words: ['cookout', 'bbq', 'barbecue', 'grill', 'picnic', 'burgers'] },
+  { key: 'breakfast', name: 'Breakfast', emoji: '🥞', deco: ['☕', '🍓', '🥓'], grad: 'linear-gradient(135deg,#FFF3D9,#FFDCA8 55%,#F7B989)', words: ['breakfast', 'brunch', 'pancake', 'coffee'] },
+  { key: 'games', name: 'Game Night', emoji: '🎲', deco: ['🃏', '♟️', '🎯'], grad: 'linear-gradient(135deg,#E4E6FF,#C9C3F2 55%,#F2B8A0)', words: ['game night', 'games', 'board game', 'euchre', 'cards', 'card game', 'poker', 'spades', 'puzzle', 'trivia'] },
+  { key: 'bowling', name: 'Bowling', emoji: '🎳', deco: ['⭐', '🥤', '🎉'], grad: 'linear-gradient(135deg,#DCE7FB,#B8CDF2 55%,#F2B8A0)', words: ['bowling', 'bowl'] },
+  { key: 'sports', name: 'Big Game', emoji: '🏈', deco: ['📣', '🏟️', '🍗'], grad: 'linear-gradient(135deg,#DDEFD9,#A9D3A0 55%,#E8C27A)', words: ['football', 'lions', 'super bowl', 'game day', 'tailgate', 'hockey', 'red wings', 'baseball', 'tigers', 'basketball', 'pistons', 'michigan', 'msu'] },
+  { key: 'pickleball', name: 'Pickleball', emoji: '🏓', deco: ['🎾', '☀️', '💪'], grad: 'linear-gradient(135deg,#E2F7D6,#B9E6A1 55%,#F2D27A)', words: ['pickleball', 'tennis', 'golf', 'disc golf', 'putt'] },
+  { key: 'outdoors', name: 'Outdoors', emoji: '🏕️', deco: ['🔥', '🌲', '⭐'], grad: 'linear-gradient(135deg,#DCEFDF,#A6CFAE 55%,#E8B97A)', words: ['camping', 'camp', 'bonfire', 'campfire', 'hike', 'hiking', 'trail', 'fishing', 'up north', 'cabin'] },
+  { key: 'beach', name: 'Beach Day', emoji: '🏖️', deco: ['🌊', '☀️', '🐚'], grad: 'linear-gradient(135deg,#D6F0FA,#A8DDF0 55%,#F7D9A0)', words: ['beach', 'lake', 'pool', 'swim', 'boat', 'boating', 'kayak'] },
+  { key: 'snow', name: 'Snow Day', emoji: '☃️', deco: ['❄️', '🛷', '☕'], grad: 'linear-gradient(135deg,#EEF5FF,#CFE0F7 55%,#D9D2F2)', words: ['snow', 'sled', 'sledding', 'ski', 'skating', 'ice skating', 'winter'] },
+  { key: 'music', name: 'Concert', emoji: '🎸', deco: ['🎵', '🎤', '✨'], grad: 'linear-gradient(135deg,#F2DFF7,#D9B3EC 55%,#F2A9B8)', words: ['concert', 'music', 'band', 'show', 'karaoke', 'recital', 'musical'] },
+  { key: 'trip', name: 'Road Trip', emoji: '🚗', deco: ['🗺️', '⛽', '🎶'], grad: 'linear-gradient(135deg,#E3F1FA,#BFDDF0 55%,#F7D6A0)', words: ['trip', 'road trip', 'vacation', 'drive', 'visit', 'traverse', 'mackinac'] },
+  { key: 'fun', name: 'Fun Day', emoji: '🎡', deco: ['🎈', '🍦', '🎠'], grad: 'linear-gradient(135deg,#FFE3EE,#FFC9DB 55%,#FFD9A0)', words: ['fair', 'carnival', 'amusement', 'cedar point', 'zoo', 'arcade', 'mini golf', 'escape room', 'ice cream'] },
+  { key: 'shopping', name: 'Shopping', emoji: '🛍️', deco: ['💳', '🎁', '☕'], grad: 'linear-gradient(135deg,#FFE9E0,#F7C9C0 55%,#E8B0C9)', words: ['shopping', 'mall', 'black friday', 'outlet', 'costco'] },
+  { key: 'celebrate', name: 'Celebration', emoji: '🎉', deco: ['🥂', '🎈', '✨'], grad: 'linear-gradient(135deg,#FFF0D6,#FFD9A8 55%,#F5B8C9)', words: ['party', 'celebrat', 'anniversary', 'retirement', 'graduation', 'grad party', 'shower', 'wedding', 'engagement', 'reunion', 'new year'] },
+  { key: 'church', name: 'Church', emoji: '⛪', deco: ['🕊️', '✨', '🌷'], grad: 'linear-gradient(135deg,#F3EEFA,#DCD3F0 55%,#F2DDB8)', words: ['church', 'mass', 'service', 'baptism'] },
+  { key: 'home', name: 'Get-Together', emoji: '🏡', deco: ['🎉', '🍕', '☀️'], grad: CUSTOM.grad, words: [] },
+];
+const themeByKey = (k) => THEMES.find((t) => t.key === k);
+function themeFor(title) {
+  const t = ` ${String(title || '').toLowerCase()} `;
+  return THEMES.find((th) => th.words.some((w) => t.includes(w))) || themeByKey('home');
+}
 const holiday = (k) => HOLIDAYS.find((h) => h.key === k);
 function nextHoliday(h) { const t = today(); let y = parseDay(t).getFullYear(); let d = ymd(h.date(y)); if (d < t) d = ymd(h.date(y + 1)); return d; }
 function nextBirthday(p) { if (!p.bday_month) return null; const t = today(); let y = parseDay(t).getFullYear(); let d = ymd(new Date(y, p.bday_month - 1, p.bday_day)); if (d < t) d = ymd(new Date(y + 1, p.bday_month - 1, p.bday_day)); return d; }
-function artOf(ev) { if (ev.kind === 'holiday' && holiday(ev.preset_key)) return holiday(ev.preset_key); if (ev.kind === 'birthday') return BDAY; return CUSTOM; }
+function artOf(ev) {
+  if (ev.art_key && themeByKey(ev.art_key)) return themeByKey(ev.art_key);
+  if (ev.kind === 'holiday' && holiday(ev.preset_key)) return holiday(ev.preset_key);
+  if (ev.kind === 'birthday') return BDAY;
+  return themeFor(ev.title);
+}
+// The event's picture: an uploaded cover photo if there is one, otherwise its generated look
+function evArt(ev) { const c = ev.cover_v && S.covers[ev.id] && S.covers[ev.id].v === ev.cover_v ? S.covers[ev.id].data : null; return c ? { ...artOf(ev), photo: c } : artOf(ev); }
+function emoHTML(a) { return a.photo ? `<span class="emo" style="background:center/cover url(${a.photo})"></span>` : `<span class="emo" style="background:${a.grad}">${a.emoji}</span>`; }
 function artHTML(a, extra = '') {
+  if (a.photo) return `<div class="art photo" style="background-image:url(${a.photo})">${extra}</div>`;
   const pos = [['9%', '20%'], ['84%', '68%'], ['20%', '72%'], ['70%', '16%']];
   return `<div class="art" style="background:${a.grad}">${(a.deco || []).map((d, i) => `<span class="deco" style="left:${pos[i][0]};top:${pos[i][1]};animation-delay:${-i * 1.7}s">${d}</span>`).join('')}<span class="big">${a.emoji}</span>${extra}</div>`;
 }
@@ -467,6 +530,7 @@ const S = {
   token: LS.get('huddle_token'), k: new URLSearchParams(location.search).get('k') || LS.get('huddle_k'),
   me: null, people: [], events: [], deps: [], defaultLead: 21, today: null,
   avatars: (() => { try { return JSON.parse(LS.get('huddle_avatars') || '{}'); } catch { return {}; } })(),
+  covers: (() => { try { return JSON.parse(LS.get('huddle_covers') || '{}'); } catch { return {}; } })(),
   admin: SS.get('huddle_admin'), showPast: false, chat: {}, chatTimer: null, tab: 'details', newEv: null,
 };
 if (S.k) LS.set('huddle_k', S.k);
@@ -491,7 +555,7 @@ function isPast(ev) {
 const timePoll = (ev) => (ev.proposals || []).filter((p) => p.kind === 'time');
 const changes = (ev) => (ev.proposals || []).filter((p) => p.kind === 'change');
 function whenText(ev, long) {
-  if (ev.state !== 'locked') return timePoll(ev).length ? 'Picking a Date and Time' : 'Picking a Date';
+  if (ev.state !== 'locked') return ev.range_start ? `Picking a Day · ${fmtShort(ev.range_start)} – ${fmtShort(ev.range_end)}` : timePoll(ev).length ? 'Picking a Date and Time' : 'Picking a Date';
   const d = fmtDay(ev.final_date, long);
   if (ev.time_mode === 'set' && ev.final_time) return `${d} · ${fmtTime(ev.final_time)}`;
   if (ev.time_mode === 'allday') return `${d} · All Day`;
@@ -500,8 +564,9 @@ function whenText(ev, long) {
 // What this person still owes the event: an answer, a time vote, or a vote on a suggested change
 function needsFrom(ev) {
   if (!invited(ev) || isPast(ev)) return null;
-  if (!myRsvp(ev)) return 'Tap to Answer';
+  if (!myRsvp(ev)) return ev.range_start && ev.state === 'planning' ? 'Pick Your Days' : 'Tap to Answer';
   const me = S.me.id;
+  if (ev.range_start && ev.state === 'planning' && myRsvp(ev).answer !== 'cant' && !ev.options.some((o) => o.votes.includes(me))) return 'Pick Your Days';
   if (changes(ev).some((p) => !p.yes.includes(me) && !p.no.includes(me))) return 'Vote on a Change';
   const tp = timePoll(ev); if (tp.length && !tp.some((p) => p.yes.includes(me))) return 'Pick a Time';
   return null;
@@ -538,6 +603,7 @@ const ERR = {
   option_exists: 'That date is already an option.', not_allowed: "You can't do that one.", bad_passcode: 'Wrong passcode.', need_2_to_5_options: 'Offer 2 to 5 dates.',
   title_required: 'Give it a name first.', no_change: 'That’s the same as the current plan. Pick a different date or time.', not_locked: 'Still picking a date. Add a date option instead.',
   proposal_closed: 'That was already decided.', already_claimed_item: 'Someone already claimed that.', bring_off: 'The bring list is turned off for this event.',
+  range_event: 'This one uses a date range. Tap the days that work on the calendar.', bad_range: 'Pick a range of 2 days to about 6 weeks.', bad_photo: 'That photo couldn’t be saved. Try another one.',
   too_many_suggestions: 'You have 3 suggestions open. Take one back first.', need_2_to_6_times: 'Offer 2 to 6 times.', time_required: 'Pick a time.', update_required: 'Huddle just updated. Tap the banner to reload.', event_not_found: 'That event is gone.',
 };
 const errText = (e) => ERR[e.message] || 'Something went wrong. Try again.';
@@ -555,10 +621,13 @@ function showUpdate() {
 async function checkVersion() { try { const r = await fetch('/version.json?t=' + Date.now(), { cache: 'no-store' }); const v = await r.json(); if (v.version && v.version !== APP_VERSION) showUpdate(); } catch {} }
 
 /* ================= Sheets ================= */
-function openSheet(html, { full = false, onClose } = {}) {
-  closeSheet(true);
+// stack: open on top of the current sheet (photo picker inside New Event) instead of replacing it
+function openSheet(html, { full = false, onClose, stack = false } = {}) {
+  if (!stack) closeAllSheets();
+  const depth = $$('.sheet:not(.out)').length;
   const scrim = document.createElement('div'); scrim.className = 'scrim';
   const sh = document.createElement('div'); sh.className = 'sheet' + (full ? ' full' : '');
+  if (depth) { scrim.style.zIndex = 50 + depth * 2; sh.style.zIndex = 51 + depth * 2; }
   sh.innerHTML = (full ? '' : '<div class="grab"></div>') + html;
   scrim.onclick = () => closeSheet();
   document.body.append(scrim, sh);
@@ -572,8 +641,10 @@ function openSheet(html, { full = false, onClose } = {}) {
   }
   return sh;
 }
+function closeAllSheets() { while ($('.sheet:not(.out)')) closeSheet(true); $$('.sheet.out,.scrim.out').forEach((n) => n.remove()); }
 function closeSheet(instant) {
-  const sh = $('.sheet'), sc = $('.scrim');
+  const shs = $$('.sheet:not(.out)'), scs = $$('.scrim:not(.out)');
+  const sh = shs[shs.length - 1], sc = scs[scs.length - 1];
   if (!sh) return;
   const cb = sh._onClose;
   if (instant) { sh.remove(); sc && sc.remove(); }
@@ -591,7 +662,7 @@ function confirmSheet(title, sub, okLabel, danger) {
 /* ================= Router ================= */
 function route() { const h = location.hash.replace(/^#\/?/, ''); const [view, id] = h.split('/'); return { view: view || 'home', id }; }
 function go(hash) { if (location.hash !== hash) location.hash = hash; else render(); }
-addEventListener('hashchange', () => { closeSheet(true); render(); });
+addEventListener('hashchange', () => { closeAllSheets(); render(); });
 
 function render() {
   stopChat();
@@ -710,7 +781,17 @@ async function boot() {
   S.me = d.me; S.people = d.people; S.events = d.events; S.deps = d.dependents; S.defaultLead = d.default_lead_days; S.today = d.today;
   if (d.version && d.version !== APP_VERSION) showUpdate();
   syncAvatars();
+  syncCovers();
 }
+function saveCovers() { try { localStorage.setItem('huddle_covers', JSON.stringify(S.covers)); } catch { try { localStorage.removeItem('huddle_covers'); } catch {} } }
+async function syncCovers() {
+  let changed = false;
+  for (const id of Object.keys(S.covers)) { const e = S.events.find((x) => x.id === id); if (!e || !e.cover_v) { delete S.covers[id]; changed = true; } }
+  const need = S.events.filter((e) => e.cover_v && (!S.covers[e.id] || S.covers[e.id].v !== e.cover_v));
+  await Promise.all(need.slice(0, 12).map(async (e) => { try { const r = await api('cover_get', { event_id: e.id }); if (r.cover) { S.covers[e.id] = { v: r.cover.updated_at, data: r.cover.data }; changed = true; } } catch {} }));
+  if (changed) { saveCovers(); if (!$('.sheet') && route().view !== 'e') render(); else if (route().view === 'e' && S.tab === 'details' && !$('.sheet')) render(); }
+}
+function applyCover(ev, data) { if (ev.cover_v && data) S.covers[ev.id] = { v: ev.cover_v, data }; else delete S.covers[ev.id]; saveCovers(); }
 function saveAvatars() { try { localStorage.setItem('huddle_avatars', JSON.stringify(S.avatars)); } catch {} }
 async function syncAvatars(extra = []) {
   const want = {};
@@ -744,7 +825,7 @@ function goingStack(ev, max = 4) {
 function cardHTML(ev) {
   const d = eventDay(ev);
   const cd = ev.state === 'locked' ? `<span class="chip soft count">${countdown(ev.final_date)}</span>` : `<span class="chip soft count">Picking a Date</span>`;
-  return `<button class="card glass ${isPast(ev) ? 'past' : ''}" data-ev="${ev.id}">${artHTML(artOf(ev), cd)}<div class="body"><h3>${esc(ev.title)}</h3><div class="when">${esc(ev.state === 'locked' ? whenText(ev) : (d ? `${ev.options.length} Dates · From ${fmtDay(d)}` : 'Picking a Date'))}</div><div class="row">${goingStack(ev)}${answerChip(ev)}</div></div></button>`;
+  return `<button class="card glass ${isPast(ev) ? 'past' : ''}" data-ev="${ev.id}">${artHTML(evArt(ev), cd)}<div class="body"><h3>${esc(ev.title)}</h3><div class="when">${esc(ev.state === 'locked' ? whenText(ev) : (ev.range_start ? `Any Day ${fmtShort(ev.range_start)} – ${fmtShort(ev.range_end)}` : d ? `${ev.options.length} Dates · From ${fmtDay(d)}` : 'Picking a Date'))}</div><div class="row">${goingStack(ev)}${answerChip(ev)}</div></div></button>`;
 }
 function renderHome(app) {
   const evs = S.events.slice();
@@ -753,7 +834,7 @@ function renderHome(app) {
   const needs = up.filter((e) => needsFrom(e));
   app.innerHTML = header(`${logoHTML()}<div class="spacer"></div>${S.admin ? '<a class="adminpill" href="#/admin">Admin</a>' : ''}<button class="iconbtn glass" aria-label="Settings" onclick="go('#/settings')">${I.gear}</button>`) +
   `<main class="wrap view">
-    ${needs.length ? `<div class="section-title">Needs Your Answer <small>${needs.length}</small></div><div class="strip">${needs.map((e) => { const a = artOf(e); return `<button class="needs glass" data-ev="${e.id}"><span class="emo" style="background:${a.grad}">${a.emoji}</span><span style="min-width:0"><b>${esc(e.title)}</b><span>${needsFrom(e)}</span></span></button>`; }).join('')}</div>` : ''}
+    ${needs.length ? `<div class="section-title">Needs Your Answer <small>${needs.length}</small></div><div class="strip">${needs.map((e) => { const a = evArt(e); return `<button class="needs glass" data-ev="${e.id}">${emoHTML(a)}<span style="min-width:0"><b>${esc(e.title)}</b><span>${needsFrom(e)}</span></span></button>`; }).join('')}</div>` : ''}
     <div class="section-title">Coming Up</div>
     ${up.length ? `<div class="cards stagger">${up.map(cardHTML).join('')}</div>` : `<div class="empty glass"><div class="e">🏡</div><h3>Nothing Planned Yet</h3><p class="muted">Tap the + button to start a get-together.</p></div>`}
     ${past.length ? `<button class="past-toggle ${S.showPast ? 'open' : ''}" id="pastT">${I.chev} Past <span class="faint">(${past.length})</span></button>${S.showPast ? `<div class="cards stagger">${past.map(cardHTML).join('')}</div>` : ''}` : ''}
@@ -773,7 +854,7 @@ function renderEvent(app, id) {
   const unread = Math.max(0, ev.last_msg_id - Number(LS.get('huddle_seen_' + ev.id) || 0));
   app.innerHTML = header(`<button class="iconbtn" aria-label="Back" onclick="go('#/')">${I.back}</button><div class="spacer"></div>${manage ? `<button class="iconbtn glass" aria-label="More" id="evMore">${I.more}</button>` : ''}`) +
   `<main class="wrap view evgrid">
-    <div class="hero glass">${artHTML(artOf(ev), ev.state === 'locked' && !isPast(ev) ? `<span class="chip soft count">${countdown(ev.final_date)}</span>` : '')}
+    <div class="hero glass">${artHTML(evArt(ev), ev.state === 'locked' && !isPast(ev) ? `<span class="chip soft count">${countdown(ev.final_date)}</span>` : '')}
       <div class="body"><h1>${esc(ev.title)}</h1>
         <div class="meta">
           <div>${I.cal}<span>${esc(whenText(ev, true))}</span></div>
@@ -820,7 +901,7 @@ function renderDetails(ev) {
   }
   html += changesPanel(ev);
   html += timePollPanel(ev);
-  if (ev.state === 'planning') html += datesPanel(ev);
+  if (ev.state === 'planning') html += ev.range_start ? rangePanel(ev) : datesPanel(ev);
   if (ev.bring_list) html += bringPanel(ev);
   if (ev.state === 'locked' && invited(ev) && !isPast(ev)) html += flexPanel(ev);
   html += whosComing(ev);
@@ -846,6 +927,7 @@ function renderDetails(ev) {
   }));
   const done = $('#doneBtn'); if (done) done.onclick = () => { go('#/'); setTimeout(() => toast('All set! Your answers are saved.'), 250); };
   bindDates(ev);
+  bindRange(ev);
   bindFlex(ev);
   $$('[data-anyone]').forEach((b) => (b.onclick = () => answerForSheet(ev, b.dataset.anyone)));
 }
@@ -862,8 +944,56 @@ function datesPanel(ev) {
         ${manage ? `<div class="lockrow"><button class="btn ${top || opts.length === 1 ? 'primary' : 'ghost'} block" data-lock="${o.id}" style="min-height:48px;font-size:16px">${I.lock} Lock In This Date</button>${o.votes.length === 0 || manage ? `<button class="btn ghost" data-rmopt="${o.id}" style="min-height:48px;font-size:16px" aria-label="Remove">${I.close}</button>` : ''}</div>` : ''}</div>`; }).join('')}
   </div><button class="btn ghost block" id="addOpt" style="margin-top:12px">${I.plus.replace('30', '22').replace('30', '22')} Add a Date</button></div>`;
 }
+// Pick From a Range: a month calendar; everyone taps every day that works, darker = more people
+function rangePanel(ev) {
+  const manage = S.admin || ev.creator_id === S.me.id, me = S.me.id, t = today();
+  const byDay = Object.fromEntries(ev.options.map((o) => [o.day, o]));
+  const max = Math.max(1, ...ev.options.map((o) => o.votes.length));
+  const ranked = ev.options.filter((o) => o.votes.length && o.day >= t).sort((a, b) => b.votes.length - a.votes.length || a.day.localeCompare(b.day));
+  const top = ranked.length ? ranked[0].votes.length : 0;
+  const mineCount = ev.options.filter((o) => o.votes.includes(me)).length;
+  let months = '';
+  const start = parseDay(ev.range_start), end = parseDay(ev.range_end);
+  for (let m = new Date(start.getFullYear(), start.getMonth(), 1); m <= end; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+    const first = m.getDay(), days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    // only the weeks that touch the range
+    const keyOf = (d) => ymd(new Date(m.getFullYear(), m.getMonth(), d));
+    const weekHas = (d) => { const w0 = d - ((first + d - 1) % 7); for (let k = w0; k < w0 + 7; k++) if (k >= 1 && k <= days && byDay[keyOf(k)]) return true; return false; };
+    let cells = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => `<div class="dow">${d}</div>`).join('');
+    let started = false;
+    for (let d = 1; d <= days; d++) {
+      if (!weekHas(d)) continue;
+      if (!started) { cells += '<div></div>'.repeat((first + d - 1) % 7); started = true; }
+      const key = keyOf(d), o = byDay[key];
+      if (!o) { cells += `<div class="rday out">${d}</div>`; continue; }
+      const n = o.votes.length, on = o.votes.includes(me), a = n ? 0.14 + 0.5 * (n / max) : 0;
+      cells += `<button class="rday ${on ? 'on' : ''} ${key < t ? 'past' : ''} ${top && n === top ? 'top' : ''}" data-rd="${o.id}" style="${a ? `background:rgba(63,150,99,${a.toFixed(2)})` : ''}" aria-label="${fmtDay(key)}, ${n} can make it">${d}${n ? `<small>${n}</small>` : ''}</button>`;
+    }
+    months += `<div class="cal-m"><h3>${MONTHS_FULL[m.getMonth()]} ${m.getFullYear()}</h3><div class="cal-g">${cells}</div></div>`;
+  }
+  return `<div class="panel glass"><h2>Which Days Work?</h2><p class="muted" style="margin:-6px 0 12px;font-size:15px">Tap every day you could make it. Darker green = more people. ${mineCount ? `You picked ${mineCount} day${mineCount === 1 ? '' : 's'}.` : ''}</p>
+    <div class="quick"><button data-rq="weekends">Weekends</button><button data-rq="all">All Days</button>${mineCount ? '<button data-rq="clear">Clear Mine</button>' : ''}</div>
+    ${months}
+    ${ranked.length ? `<h2 style="margin-top:6px">Best Days</h2>${ranked.slice(0, 3).map((o) => `<div class="best-row"><span class="n">${fmtDay(o.day, true)}${o.time ? ' · ' + fmtTime(o.time) : ''}<small>${o.votes.length} can make it</small></span>${miniStack(o.votes, 6)}${manage ? `<button class="btn ${o.votes.length === top ? 'primary' : 'ghost'}" data-lock="${o.id}">${I.lock} Lock In</button>` : ''}</div>`).join('')}` : '<p class="faint" style="font-size:14px;margin:0 2px">Best days show up here once people pick.</p>'}
+  </div>`;
+}
+function bindRange(ev) {
+  $$('[data-rd]').forEach((b) => (b.onclick = async () => {
+    const o = ev.options.find((x) => x.id === b.dataset.rd); const on = !o.votes.includes(S.me.id);
+    b.classList.toggle('on', on);
+    const r = await run(() => api('vote', { option_id: o.id, on }));
+    if (r) { patchEvent(r.event); renderDetails(r.event); toast(on ? `Saved: ${fmtShort(o.day)} works` : `Saved: removed ${fmtShort(o.day)}`); }
+  }));
+  $$('[data-rq]').forEach((b) => (b.onclick = async () => {
+    const t = today(), q = b.dataset.rq;
+    const pick = ev.options.filter((o) => o.day >= t && (q !== 'weekends' || [0, 6].includes(parseDay(o.day).getDay())));
+    const r = await run(() => api('vote_many', { event_id: ev.id, option_ids: pick.map((o) => o.id), on: q !== 'clear' }));
+    if (r) { patchEvent(r.event); renderDetails(r.event); toast(q === 'clear' ? 'Cleared your days.' : q === 'weekends' ? 'Saved: every weekend day' : 'Saved: every day'); }
+  }));
+}
 function bindDates(ev) {
   $$('[data-opt]').forEach((b) => (b.onclick = async () => {
+    if (!$('.check', b)) return;
     const o = ev.options.find((x) => x.id === b.dataset.opt); const on = !o.votes.includes(S.me.id);
     b.classList.toggle('on', on); $('.check', b).innerHTML = on ? I.check : '';
     const r = await run(() => api('vote', { option_id: o.id, on }));
@@ -933,12 +1063,22 @@ function editEventSheet(ev) {
     <div class="field"><span>Time</span><div class="seg" id="etm">${[['set', 'Set Time'], ['allday', 'All Day'], ['tbd', 'Time TBD']].map(([k, l]) => `<button data-m="${k}" class="${ev.time_mode === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <label class="field ${ev.time_mode === 'set' && ev.state === 'locked' ? '' : 'hidden'}" id="etf"><span>Start Time</span><input class="input" type="time" id="ett" value="${ev.final_time || '17:00'}"></label>
     ${ev.state === 'locked' ? `<label class="field"><span>Date</span><input class="input" type="date" id="ed" value="${ev.final_date}"></label>` : ''}
+    <div class="field"><span>Picture</span><div class="picrow"><div class="picprev" id="epPrev">${artHTML(evArt(ev))}</div><div class="picbtns"><button class="btn ghost" id="epLook">Change Look</button><button class="btn ghost" id="epPhoto">${ev.cover_v ? 'New Photo' : 'Use My Photo'}</button>${ev.cover_v ? '<button class="btn ghost" id="epNoPhoto" style="min-height:40px;font-size:14px">Remove Photo</button>' : ''}</div></div></div>
     <button class="toggle-row" id="ebr" style="width:100%;text-align:left;margin:0 0 14px"><div class="t">Bring List<small>Let people sign up to bring food or things</small></div><span class="sw ${ev.bring_list ? 'on' : ''}"></span></button>
     <div class="field"><span>Invited</span><div class="rows" id="einv">${S.people.map((p) => `<button class="prow ${inv.has(p.id) ? 'on' : ''}" data-p="${p.id}" ${p.id === ev.creator_id ? 'disabled' : ''}>${av(p.id)}<span class="n">${isMe(p.id) ? 'You' : esc(p.name)}${p.id === ev.creator_id ? '<small>Started it</small>' : ''}</span><span class="tick">${I.check}</span></button>`).join('')}</div></div>
     <div class="btnrow"><button class="btn primary block" data-s>Save Changes</button></div></div>`, { full: true });
   let mode = ev.time_mode, bring = !!ev.bring_list;
   $('[data-x]', sh).onclick = () => closeSheet();
   $('#ebr', sh).onclick = () => { bring = !bring; $('#ebr .sw', sh).classList.toggle('on', bring); };
+  const pictureDone = (e2, msg) => { patchEvent(e2); ev = e2; $('#epPrev', sh).innerHTML = artHTML(evArt(e2)); toast(msg); };
+  $('#epLook', sh).onclick = () => lookSheet(ev.art_key || (ev.kind === 'custom' ? themeFor(ev.title).key : null), ev.kind !== 'custom', async (k) => {
+    const r = await run(() => api('update_event', { id: ev.id, art_key: k || '' })); if (!r) return;
+    let e2 = r.event;
+    if (ev.cover_v) { const c = await run(() => api('cover_set', { event_id: ev.id, data: null })); if (c) { applyCover(c.event, null); e2 = c.event; } }
+    pictureDone(e2, 'Picture changed.');
+  });
+  $('#epPhoto', sh).onclick = () => pickImage((img) => cropSheet(img, { wide: true, stack: true, onSave: async (data) => { const c = await run(() => api('cover_set', { event_id: ev.id, data })); if (!c) return false; applyCover(c.event, data); pictureDone(c.event, 'Photo saved.'); return true; } }));
+  const enp = $('#epNoPhoto', sh); if (enp) enp.onclick = async () => { const c = await run(() => api('cover_set', { event_id: ev.id, data: null })); if (c) { applyCover(c.event, null); pictureDone(c.event, 'Photo removed.'); enp.remove(); } };
   $$('#etm button', sh).forEach((b) => (b.onclick = () => { mode = b.dataset.m; $$('#etm button', sh).forEach((x) => x.classList.toggle('on', x === b)); $('#etf', sh).classList.toggle('hidden', !(mode === 'set' && ev.state === 'locked')); }));
   $$('#einv .prow', sh).forEach((b) => (b.onclick = () => { if (b.disabled) return; b.classList.toggle('on'); inv[b.classList.contains('on') ? 'add' : 'delete'](b.dataset.p); }));
   $('[data-s]', sh).onclick = async () => {
@@ -1127,7 +1267,7 @@ async function msgMenu(ev, m) {
 
 /* ================= New event ================= */
 function newEventFlow() {
-  S.newEv = { step: 0, kind: null, preset_key: null, subject_id: null, title: '', location: '', notes: '', time_mode: 'set', time: '17:00', pollTimes: ['16:00', '17:00', '18:00'], bring: false, date_mode: 'set', day: '', options: [], invitees: new Set(S.people.map((p) => p.id)) };
+  S.newEv = { step: 0, kind: null, preset_key: null, subject_id: null, title: '', location: '', notes: '', time_mode: 'set', time: '17:00', pollTimes: ['16:00', '17:00', '18:00'], bring: false, art_key: null, cover: null, rangeStart: '', rangeEnd: '', date_mode: 'set', day: '', options: [], invitees: new Set(S.people.map((p) => p.id)) };
   const sh = openSheet('<div class="inner" id="nev"></div>', { full: true });
   paintNew(sh);
 }
@@ -1146,6 +1286,7 @@ function paintNew(sh) {
     body = `<label class="field"><span>Name</span><input class="input" id="nt" value="${esc(n.title)}" maxlength="80" placeholder="Sunday Dinner"></label>
       <label class="field"><span>Where</span><input class="input" id="nl" value="${esc(n.location)}" maxlength="160" placeholder="Dad’s house"></label>
       <label class="field"><span>Notes (Optional)</span><textarea class="input" id="nn" maxlength="1000" placeholder="Bring a dish to pass!">${esc(n.notes)}</textarea></label>
+      <div class="field"><span>Picture</span><div class="picrow"><div class="picprev" id="npPrev">${artHTML(newArt(n))}</div><div class="picbtns"><button class="btn ghost" id="npLook">Change Look</button><button class="btn ghost" id="npPhoto">${n.cover ? 'New Photo' : 'Use My Photo'}</button>${n.cover ? '<button class="btn ghost" id="npNoPhoto" style="min-height:40px;font-size:14px">Remove Photo</button>' : ''}</div></div></div>
       <div class="field"><span>Time</span><div class="seg" id="tm">${[['set', 'Set Time'], ['poll', 'Let’s Vote'], ['allday', 'All Day'], ['tbd', 'TBD']].map(([k, l]) => `<button data-m="${k}" class="${n.time_mode === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
       <label class="field ${n.time_mode === 'set' ? '' : 'hidden'}" id="tf"><span>Start Time</span><input class="input" type="time" id="ntt" value="${n.time}"></label>
       <div class="field ${n.time_mode === 'poll' ? '' : 'hidden'}" id="tpf"><span>Times to Vote On</span><p class="faint" style="margin:-2px 4px 10px;font-size:14px">Everyone taps the times that work. You lock one in.</p>
@@ -1154,8 +1295,13 @@ function paintNew(sh) {
       <button class="toggle-row" id="nbr" style="width:100%;text-align:left;margin-bottom:6px"><div class="t">Bring List<small>Let people sign up to bring food or things</small></div><span class="sw ${n.bring ? 'on' : ''}"></span></button>
       <div class="btnrow"><button class="btn primary block" data-next>Next</button></div>`;
   } else if (n.step === 2) {
-    body = `<div class="seg" id="dm"><button data-d="set" class="${n.date_mode === 'set' ? 'on' : ''}">Set Date</button><button data-d="options" class="${n.date_mode === 'options' ? 'on' : ''}">Offer Options</button></div>
-      ${n.date_mode === 'set'
+    body = `<div class="seg" id="dm"><button data-d="set" class="${n.date_mode === 'set' ? 'on' : ''}">Set Date</button><button data-d="options" class="${n.date_mode === 'options' ? 'on' : ''}">A Few Dates</button><button data-d="range" class="${n.date_mode === 'range' ? 'on' : ''}">Date Range</button></div>
+      ${n.date_mode === 'range'
+        ? `<p class="muted" style="margin:0 4px 12px;font-size:15px">Pick a stretch of days. Everyone taps every day that works, then you lock in the best one.</p>
+           <label class="field"><span>From</span><input class="input" type="date" id="nrA" value="${n.rangeStart}" min="${today()}"></label>
+           <label class="field"><span>To</span><input class="input" type="date" id="nrZ" value="${n.rangeEnd}" min="${today()}"></label>
+           <p class="faint" style="margin:-4px 4px 0;font-size:14px">Up to 6 weeks.</p>`
+      : n.date_mode === 'set'
         ? `<p class="muted" style="margin:0 4px 12px;font-size:15px">You already know the day. It’s locked in right away.</p><label class="field"><span>Date</span><input class="input" type="date" id="nd" value="${n.day}" min="${today()}"></label>`
         : `<p class="muted" style="margin:0 4px 12px;font-size:15px">Offer 2 to 5 choices. Everyone votes, then you lock one in.</p><div id="ol">${n.options.map((o, i) => `<div class="optedit"><input class="input" type="date" data-od="${i}" value="${o.day}" min="${today()}">${n.time_mode === 'set' ? `<input class="input" type="time" data-ot="${i}" value="${o.time || n.time}" style="max-width:150px">` : ''}${n.options.length > 2 ? `<button class="x" data-rm="${i}" aria-label="Remove">×</button>` : ''}</div>`).join('')}</div>
           ${n.options.length < 5 ? '<button class="btn ghost block" id="addo">+ Add Another Date</button>' : ''}`}
@@ -1166,11 +1312,11 @@ function paintNew(sh) {
       <div class="btnrow"><button class="btn primary block" data-next>Next</button></div>`;
   } else {
     const w = leadWarning(n);
-    const a = n.kind === 'holiday' ? holiday(n.preset_key) : n.kind === 'birthday' ? BDAY : CUSTOM;
-    const dateLine = n.date_mode === 'set' ? fmtDay(n.day, true) : `${n.options.length} options: ${n.options.map((o) => fmtDay(o.day)).join(', ')}`;
+    const a = newArt(n);
+    const dateLine = n.date_mode === 'range' ? `Any day ${fmtDay(n.rangeStart)} – ${fmtDay(n.rangeEnd)}` : n.date_mode === 'set' ? fmtDay(n.day, true) : `${n.options.length} options: ${n.options.map((o) => fmtDay(o.day)).join(', ')}`;
     const timeLine = n.time_mode === 'set' ? (n.date_mode === 'set' ? fmtTime(n.time) : 'Times set per option') : n.time_mode === 'poll' ? `Everyone votes: ${n.pollTimes.map(fmtTime).join(', ')}` : n.time_mode === 'allday' ? 'All Day' : 'Time TBD';
     body = `<div class="summary glass">${artHTML(a)}<div class="body"><h3 style="font-size:22px">${esc(n.title)}</h3><div>${I.cal} ${esc(dateLine)}</div><div class="muted">${esc(timeLine)}</div>${n.location ? `<div>${I.pin} ${esc(n.location)}</div>` : ''}<div>${I.user} ${n.invitees.size} invited</div></div></div>
-      ${w ? `<div class="warn"><b>Heads Up 👋</b>${esc(w.text)}</div><div class="btnrow" style="flex-direction:column"><button class="btn primary block" id="later">Add a Later Date</button><button class="btn ghost block" data-create>Create Anyway</button></div>` : '<div class="btnrow"><button class="btn primary block" data-create>Create Event</button></div>'}`;
+      ${w ? `<div class="warn"><b>Heads Up 👋</b>${esc(w.text)}</div><div class="btnrow" style="flex-direction:column"><button class="btn primary block" id="later">${n.date_mode === 'range' ? 'Change the Dates' : 'Add a Later Date'}</button><button class="btn ghost block" data-create>Create Anyway</button></div>` : '<div class="btnrow"><button class="btn primary block" data-create>Create Event</button></div>'}`;
   }
   el.innerHTML = head + `<div class="step">${body}</div>`;
   sh.scrollTop = 0;
@@ -1183,21 +1329,40 @@ function paintNew(sh) {
     $('[data-c]', el).onclick = () => pickType(sh, { kind: 'custom', preset_key: null, title: '', day: addDays(today(), S.defaultLead) });
   }
   if (n.step === 1) {
+    const nt = $('#nt', el); nt.addEventListener('input', () => { n.title = nt.value; if (!n.art_key && !n.cover && n.kind === 'custom') $('#npPrev', el).innerHTML = artHTML(newArt(n)); });
+    $('#npLook', el).onclick = () => { saveStep(sh); lookSheet(n.art_key || (n.kind === 'custom' ? themeFor(n.title).key : null), n.kind !== 'custom', (k) => { n.art_key = k; n.cover = null; paintNew(sh); }); };
+    $('#npPhoto', el).onclick = () => { saveStep(sh); pickImage((img) => cropSheet(img, { wide: true, stack: true, onSave: async (data) => { n.cover = data; paintNew(sh); toast('Photo added.'); return true; } })); };
+    const np = $('#npNoPhoto', el); if (np) np.onclick = () => { saveStep(sh); n.cover = null; paintNew(sh); };
     $$('#tm button', el).forEach((b) => (b.onclick = () => { n.time_mode = b.dataset.m; $$('#tm button', el).forEach((x) => x.classList.toggle('on', x === b)); $('#tf', el).classList.toggle('hidden', n.time_mode !== 'set'); $('#tpf', el).classList.toggle('hidden', n.time_mode !== 'poll'); }));
     $('#nbr', el).onclick = () => { n.bring = !n.bring; $('#nbr .sw', el).classList.toggle('on', n.bring); };
     $$('[data-prm]', el).forEach((b) => (b.onclick = () => { saveStep(sh); n.pollTimes.splice(Number(b.dataset.prm), 1); paintNew(sh); }));
     const ap = $('#addpt', el); if (ap) ap.onclick = () => { saveStep(sh); const last = n.pollTimes.filter(Boolean).sort().pop() || '17:00'; let h = Number(last.split(':')[0]) + 1, m = last.split(':')[1] || '00'; if (h > 23) { h = 23; m = '30'; } let t = `${pad2(h)}:${m}`; if (n.pollTimes.includes(t)) t = ''; n.pollTimes.push(t); paintNew(sh); };
   }
   if (n.step === 2) {
-    $$('#dm button', el).forEach((b) => (b.onclick = () => { saveStep(sh); n.date_mode = b.dataset.d; if (n.date_mode === 'options' && n.options.length < 2) seedOptions(n); paintNew(sh); }));
+    $$('#dm button', el).forEach((b) => (b.onclick = () => { saveStep(sh); n.date_mode = b.dataset.d; if (n.date_mode === 'options' && n.options.length < 2) seedOptions(n); if (n.date_mode === 'range' && !n.rangeStart) { n.rangeStart = n.day && n.day >= today() ? n.day : today(); n.rangeEnd = addDays(n.rangeStart, 14); } paintNew(sh); }));
     $$('[data-rm]', el).forEach((b) => (b.onclick = () => { saveStep(sh); n.options.splice(Number(b.dataset.rm), 1); paintNew(sh); }));
     const ao = $('#addo', el); if (ao) ao.onclick = () => { saveStep(sh); const last = n.options.map((o) => o.day).filter(Boolean).sort().pop() || today(); n.options.push({ day: addDays(last, 1), time: n.time }); paintNew(sh); };
   }
   if (n.step === 3) $$('#inv .prow', el).forEach((b) => (b.onclick = () => { if (b.disabled) return; b.classList.toggle('on'); n.invitees[b.classList.contains('on') ? 'add' : 'delete'](b.dataset.p); }));
   if (n.step === 4) {
     $('[data-create]', el).onclick = () => createEvent(sh);
-    const l = $('#later', el); if (l) l.onclick = () => { addLaterDate(n); n.step = 2; paintNew(sh); toast('Added a later date. Adjust it if you want.'); };
+    const l = $('#later', el); if (l) l.onclick = () => { if (n.date_mode === 'range') { n.step = 2; paintNew(sh); return; } addLaterDate(n); n.step = 2; paintNew(sh); toast('Added a later date. Adjust it if you want.'); };
   }
+}
+function newArt(n) {
+  if (n.cover) return { ...CUSTOM, photo: n.cover };
+  if (n.art_key && themeByKey(n.art_key)) return themeByKey(n.art_key);
+  if (n.kind === 'holiday' && holiday(n.preset_key)) return holiday(n.preset_key);
+  if (n.kind === 'birthday') return BDAY;
+  return themeFor(n.title);
+}
+// Pick a look. presetFirst: holiday/birthday events also offer their own picture ("Original")
+function lookSheet(current, presetFirst, onPick) {
+  const sh = openSheet(`<h2>Change Look</h2><p class="sub">Pick a picture for this event, or use your own photo.</p>
+    <div class="tgrid looks">${presetFirst ? `<button class="tile ${!current ? 'on' : ''}" data-k=""><div class="art" style="background:#F4E9DA"><span class="big" style="font-size:30px">↺</span></div><b>Original</b><small>Holiday picture</small></button>` : ''}${THEMES.map((t) => `<button class="tile ${current === t.key ? 'on' : ''}" data-k="${t.key}">${artHTML(t)}<b>${esc(t.name)}</b></button>`).join('')}</div>
+    <div class="btnrow"><button class="btn ghost block" data-c>Cancel</button></div>`, { stack: true });
+  $$('[data-k]', sh).forEach((b) => (b.onclick = () => { closeSheet(); onPick(b.dataset.k || null); }));
+  $('[data-c]', sh).onclick = () => closeSheet();
 }
 function guardianText(id) { return S.deps.includes(id) ? 'You answer for them' : 'Answered by family'; }
 function pickType(sh, t) { const n = S.newEv; Object.assign(n, { subject_id: null, ...t }); n.options = []; n.date_mode = 'set'; n.step = 1; paintNew(sh); }
@@ -1219,7 +1384,15 @@ function saveStep(sh, validate) {
     if (validate && n.time_mode === 'set' && !n.time) { toast('Pick a time.'); return false; }
   }
   if (n.step === 2) {
-    if (n.date_mode === 'set') { n.day = $('#nd', sh).value; if (validate && !n.day) { toast('Pick a date.'); return false; } }
+    if (n.date_mode === 'range') {
+      n.rangeStart = $('#nrA', sh).value; n.rangeEnd = $('#nrZ', sh).value;
+      if (validate) {
+        if (!n.rangeStart || !n.rangeEnd) { toast('Pick both dates.'); return false; }
+        const span = daysBetween(n.rangeStart, n.rangeEnd);
+        if (span < 1) { toast('The To date has to be after the From date.'); return false; }
+        if (span > 45) { toast('Keep it to about 6 weeks or less.'); return false; }
+      }
+    } else if (n.date_mode === 'set') { n.day = $('#nd', sh).value; if (validate && !n.day) { toast('Pick a date.'); return false; } }
     else {
       $$('[data-od]', sh).forEach((i) => (n.options[Number(i.dataset.od)].day = i.value));
       $$('[data-ot]', sh).forEach((i) => (n.options[Number(i.dataset.ot)].time = i.value));
@@ -1237,16 +1410,18 @@ function saveStep(sh, validate) {
 function leadText(days) { return days % 7 === 0 ? (days === 7 ? 'a week' : `about ${days / 7} weeks`) : `about ${days} days`; }
 function joinNames(a) { return a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 function leadWarning(n) {
-  const days = n.date_mode === 'set' ? [n.day] : n.options.map((o) => o.day);
+  const days = n.date_mode === 'range' ? [n.rangeStart] : n.date_mode === 'set' ? [n.day] : n.options.map((o) => o.day);
   const first = days.filter(Boolean).sort()[0]; if (!first) return null;
   const out = daysBetween(today(), first);
   const short = S.people.filter((p) => n.invitees.has(p.id) && !isMe(p.id) && p.has_account).filter((p) => out < (p.lead_time_days ?? S.defaultLead));
   if (!short.length) return null;
   const leads = short.map((p) => p.lead_time_days ?? S.defaultLead); const maxLead = Math.max(...leads); const same = leads.every((l) => l === leads[0]);
   const who = short.length > 5 ? `Most of the family (${short.length} people)` : joinNames(short.map((p) => p.name));
-  const dayTxt = out === 0 ? 'today' : out === 1 ? 'tomorrow' : `${out} days out`;
+  const when = out === 0 ? 'today' : out === 1 ? 'tomorrow' : `${out} days out`;
+  const lead = n.date_mode === 'range' ? `The first day is ${when}` : `This is ${when}`;
+  const ask = n.date_mode === 'range' ? 'Want to start the range later?' : 'Want to offer a later date too?';
   const need = same ? `usually ${short.length > 5 || short.length > 1 ? 'need' : 'needs'} ${leadText(leads[0])}` : `usually ${short.length > 1 ? 'need' : 'needs'} more notice than that`;
-  return { maxLead, text: `This is ${dayTxt}. ${who} ${need}, so some people might not make it. Want to offer a later date too?` };
+  return { maxLead, text: `${lead}. ${who} ${need}, so some people might not make it. ${ask}` };
 }
 function addLaterDate(n) {
   const w = leadWarning(n); const lead = w ? w.maxLead : S.defaultLead;
@@ -1260,10 +1435,13 @@ async function createEvent(sh) {
   const tm = n.time_mode === 'poll' ? 'tbd' : n.time_mode;
   const body = { title: n.title, kind: n.kind, preset_key: n.preset_key, subject_id: n.subject_id, location: n.location, notes: n.notes, time_mode: tm, date_mode: n.date_mode, invitees: [...n.invitees], bring_list: n.bring };
   if (n.time_mode === 'poll') body.poll_times = n.pollTimes;
+  if (n.art_key) body.art_key = n.art_key;
+  if (n.date_mode === 'range') { body.range_start = n.rangeStart; body.range_end = n.rangeEnd; body.time = n.time; }
   if (n.date_mode === 'set') { body.day = n.day; body.time = n.time; } else body.options = n.options.map((o) => ({ day: o.day, time: tm === 'set' ? o.time || n.time : null }));
   const r = await run(() => api('create_event', body));
   btn.disabled = false;
   if (!r) return;
+  if (n.cover) { const c = await run(() => api('cover_set', { event_id: r.event.id, data: n.cover })); if (c) { r.event = c.event; applyCover(c.event, n.cover); } }
   patchEvent(r.event); closeSheet(true); S.tab = 'details'; go('#/e/' + r.event.id); burst($('.hero')); toast('Event created! 🎉');
 }
 
@@ -1415,7 +1593,9 @@ function photoSheet(pid, name, after) {
   const sh = openSheet(`<h2>${isMe(pid) ? 'Your Photo' : esc(name) + '’s Photo'}</h2><p class="sub">Everyone in the family sees it.</p>
     <div style="margin:6px 0 18px">${avHTML(pid, name, p.avatar_v, 'xl')}</div>
     <div class="btnrow" style="flex-direction:column"><button class="btn primary block" data-pick>${p.avatar_v ? 'Choose a New Photo' : 'Choose a Photo'}</button>${p.avatar_v ? '<button class="btn danger block" data-rm>Remove Photo</button>' : ''}</div>`);
-  $('[data-pick]', sh).onclick = () => pickImage((img) => cropSheet(img, pid, after));
+  $('[data-pick]', sh).onclick = () => pickImage((img) => cropSheet(img, {
+    onSave: async (data) => { const r = await run(() => api('avatar_set', { person_id: pid, data })); if (!r) return false; applyAvatar(pid, r.avatar_v, data); toast('Photo saved.'); after && after(); return true; },
+  }));
   const rm = $('[data-rm]', sh);
   if (rm) rm.onclick = async () => { const r = await run(() => api('avatar_set', { person_id: pid, data: null })); if (r) { applyAvatar(pid, null); closeSheet(); toast('Photo removed.'); after && after(); } };
 }
@@ -1432,16 +1612,18 @@ function pickImage(cb) {
   inp.click();
 }
 // Drag to move, slider (or pinch) to zoom, saved as a 320px square JPEG
-function cropSheet(img, pid, after) {
-  const sh = openSheet(`<h2>Move and Zoom</h2><p class="sub">Drag the photo to center the face.</p><div class="crop" id="crop"></div>
+// Drag to move, slider (or pinch) to zoom. Default: round profile photo (320px square). wide: event cover (2:1, 1200×600).
+function cropSheet(img, { wide = false, stack = false, onSave } = {}) {
+  const DW = wide ? Math.min(320, innerWidth - 56) : 260, DH = wide ? Math.round(DW / 2) : 260, OW = wide ? 1200 : 320, OH = wide ? 600 : 320;
+  const sh = openSheet(`<h2>Move and Zoom</h2><p class="sub">${wide ? 'Drag the photo to frame it.' : 'Drag the photo to center the face.'}</p><div class="crop" id="crop" style="width:${DW}px;height:${DH}px;border-radius:${wide ? '18px' : '50%'}"></div>
     <input class="zoom" id="zm" type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom">
-    <div class="btnrow"><button class="btn ghost" data-c>Cancel</button><button class="btn primary" data-s>Use Photo</button></div>`);
+    <div class="btnrow"><button class="btn ghost" data-c>Cancel</button><button class="btn primary" data-s>Use Photo</button></div>`, { stack });
   const box = $('#crop', sh); box.appendChild(img);
-  const D = 260, W = img.naturalWidth, H = img.naturalHeight, base = D / Math.min(W, H);
-  let z = 1, x = (D - W * base) / 2, y = (D - H * base) / 2;
-  const clamp = () => { const s = base * z; x = Math.min(0, Math.max(D - W * s, x)); y = Math.min(0, Math.max(D - H * s, y)); };
+  const W = img.naturalWidth, H = img.naturalHeight, base = Math.max(DW / W, DH / H);
+  let z = 1, x = (DW - W * base) / 2, y = (DH - H * base) / 2;
+  const clamp = () => { const s = base * z; x = Math.min(0, Math.max(DW - W * s, x)); y = Math.min(0, Math.max(DH - H * s, y)); };
   const paint = () => { clamp(); img.style.transform = `translate(${x}px,${y}px) scale(${base * z})`; };
-  const zoomTo = (nz) => { const s0 = base * z; const cx = (D / 2 - x) / s0, cy = (D / 2 - y) / s0; z = Math.min(4, Math.max(1, nz)); const s1 = base * z; x = D / 2 - cx * s1; y = D / 2 - cy * s1; $('#zm', sh).value = z; paint(); };
+  const zoomTo = (nz) => { const s0 = base * z; const cx = (DW / 2 - x) / s0, cy = (DH / 2 - y) / s0; z = Math.min(4, Math.max(1, nz)); const s1 = base * z; x = DW / 2 - cx * s1; y = DH / 2 - cy * s1; $('#zm', sh).value = z; paint(); };
   paint();
   const pts = new Map(); let pinch0 = null;
   box.addEventListener('pointerdown', (e) => { box.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
@@ -1456,12 +1638,13 @@ function cropSheet(img, pid, after) {
   $('[data-c]', sh).onclick = () => closeSheet();
   $('[data-s]', sh).onclick = async (e) => {
     e.target.disabled = true;
-    const c = document.createElement('canvas'); c.width = c.height = 320; const k = 320 / D; const g = c.getContext('2d');
+    const c = document.createElement('canvas'); c.width = OW; c.height = OH; const k = OW / DW; const g = c.getContext('2d');
     g.imageSmoothingQuality = 'high'; g.drawImage(img, x * k, y * k, W * base * z * k, H * base * z * k);
-    let data = c.toDataURL('image/jpeg', 0.85); if (data.length > 150000) data = c.toDataURL('image/jpeg', 0.7);
-    const r = await run(() => api('avatar_set', { person_id: pid, data }));
-    e.target.disabled = false; if (!r) return;
-    applyAvatar(pid, r.avatar_v, data); URL.revokeObjectURL(img.src); closeSheet(); toast('Photo saved.'); after && after();
+    const cap = wide ? 400000 : 150000;
+    let data = c.toDataURL('image/jpeg', wide ? 0.8 : 0.85); if (data.length > cap) data = c.toDataURL('image/jpeg', 0.62);
+    const ok = await onSave(data);
+    e.target.disabled = false; if (!ok) return;
+    URL.revokeObjectURL(img.src); closeSheet();
   };
 }
 function applyAvatar(pid, v, data) {
