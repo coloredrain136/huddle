@@ -16,7 +16,7 @@ const PID_RE = /^[a-z0-9-]{1,40}$/;
 const MAX_FAILS = 5, LOCK_MIN = 15;
 
 const PEOPLE_COLS = 'id,name,bday_month,bday_day,has_account,is_admin,pin_hash,pin_fails,pin_locked_until,lead_time_days,partner_id,sort,removed,cal_token';
-const EVENT_COLS = 'id,title,kind,preset_key,subject_id,state,final_date,final_time,time_mode,location,notes,creator_id,created_at,updated_at,bring_list,range_start,range_end,art_key';
+const EVENT_COLS = 'id,title,kind,preset_key,subject_id,state,final_date,final_time,time_mode,location,notes,creator_id,created_at,updated_at,bring_list,range_start,range_end,art_key,grid_start,grid_end';
 
 // No actions below read anything before the version check; reads are allowed on an old version
 const READS = new Set(['roster', 'boot', 'chat_list', 'avatar_get', 'cover_get', 'admin_check', 'admin_data', 'ping']);
@@ -83,7 +83,7 @@ async function eventBundle(events) {
   if (!events.length) return [];
   const ids = events.map((e) => e.id);
   const list = inList(ids);
-  const [inv, rsvps, opts, msgs, props, bring, covers] = await Promise.all([
+  const [inv, rsvps, opts, msgs, props, bring, covers, avail] = await Promise.all([
     sb(`huddle_invites?event_id=in.${list}&select=event_id,person_id`),
     sb(`huddle_rsvps?event_id=in.${list}&select=event_id,person_id,answer,answered_by,bringing,updated_at`),
     sb(`huddle_date_options?event_id=in.${list}&select=id,event_id,day,time,added_by,created_at&order=day.asc,time.asc`),
@@ -91,6 +91,7 @@ async function eventBundle(events) {
     sb(`huddle_proposals?event_id=in.${list}&status=eq.open&select=id,event_id,kind,day,time,time_mode,reason,added_by,created_at&order=created_at.asc`),
     sb(`huddle_bring_items?event_id=in.${list}&select=id,event_id,label,added_by,claimed_by,created_at&order=created_at.asc`),
     sb(`huddle_event_covers?event_id=in.${list}&select=event_id,updated_at`),
+    sb(`huddle_avail?event_id=in.${list}&select=event_id,person_id,slots`),
   ]);
   const propIds = (props || []).map((x) => x.id);
   const pvotes = propIds.length ? await sb(`huddle_proposal_votes?proposal_id=in.${inList(propIds)}&select=proposal_id,person_id,vote`) : [];
@@ -114,7 +115,8 @@ async function eventBundle(events) {
         no: (pvotes || []).filter((v) => v.proposal_id === x.id && v.vote === 'no').map((v) => v.person_id),
       })),
       bring: (bring || []).filter((x) => x.event_id === e.id).map(({ event_id, ...x }) => x),
-      cover_v: ((covers || []).find((x) => x.event_id === e.id) || {}).updated_at || null, last_msg_id: m.length ? m[m.length - 1].id : 0,
+      cover_v: ((covers || []).find((x) => x.event_id === e.id) || {}).updated_at || null,
+      avail: Object.fromEntries((avail || []).filter((x) => x.event_id === e.id).map((x) => [x.person_id, Array.isArray(x.slots) ? x.slots : []])), last_msg_id: m.length ? m[m.length - 1].id : 0,
       last_msg_at: m.length ? m[m.length - 1].created_at : null,
     };
   });
@@ -157,6 +159,22 @@ async function applyBringing(ev, me, on) {
   if (theirs && theirs.answered_by === me.partner_id) return;
   if (on) await upsertRsvp(ev.id, me.partner_id, 'going', me.id, false);
   else if (theirs && theirs.answered_by === me.id) await sb(`huddle_rsvps?event_id=eq.${ev.id}&person_id=eq.${q(me.partner_id)}`, { method: 'DELETE' });
+}
+
+// ---------- time grid ----------
+function gridHours(b) {
+  if (!b.grid) return { grid_start: null, grid_end: null };
+  const a = Math.round(Number(b.grid_start)), z = Math.round(Number(b.grid_end));
+  if (!(a >= 0 && a <= 23 && z >= 1 && z <= 24 && z - a >= 2)) fail(400, 'bad_hours');
+  return { grid_start: a, grid_end: z };
+}
+const slotDay = (sl) => sl.slice(0, 10), slotHour = (sl) => Number(sl.slice(11));
+const SLOT_RE = /^\d{4}-\d{2}-\d{2}@\d{2}$/;
+function validSlot(ev, sl) {
+  if (!SLOT_RE.test(sl)) return false;
+  const d = slotDay(sl), h = slotHour(sl);
+  const a = String(ev.range_start).slice(0, 10), z = String(ev.range_end).slice(0, 10);
+  return d >= a && d <= z && h >= ev.grid_start && h < ev.grid_end;
 }
 
 // ---------- proposals ----------
@@ -272,6 +290,29 @@ const handlers = {
     if (b.on) await sb('huddle_votes?on_conflict=option_id,person_id', { method: 'POST', prefer: 'resolution=ignore-duplicates', body: [{ option_id: b.option_id, person_id: ctx.me.id }] });
     else await sb(`huddle_votes?option_id=eq.${b.option_id}&person_id=eq.${q(ctx.me.id)}`, { method: 'DELETE' });
     return { event: (await eventBundle([ev]))[0] };
+  },
+
+  // Time grid: replace my free hour slots for this event
+  async avail_set(b, ctx) {
+    const ev = await seeOrFail(b.event_id, ctx);
+    if (ev.state !== 'planning') fail(409, 'date_locked');
+    if (ev.grid_start == null) fail(409, 'no_grid');
+    const slots = [...new Set((Array.isArray(b.slots) ? b.slots : []).map(String))].filter((sl) => validSlot(ev, sl)).sort().slice(0, 1200);
+    await sb('huddle_avail?on_conflict=event_id,person_id', { method: 'POST', prefer: 'resolution=merge-duplicates', body: [{ event_id: ev.id, person_id: ctx.me.id, slots, updated_at: nowIso() }] });
+    return { event: (await eventBundle([ev]))[0] };
+  },
+
+  // Creator/admin locks in a slot from the grid: date + time at once
+  async lock_slot(b, ctx) {
+    const ev = await seeOrFail(b.event_id, ctx);
+    if (!canManage(ev, ctx)) fail(403, 'not_allowed');
+    if (ev.state !== 'planning' || ev.grid_start == null) fail(409, 'date_locked');
+    const sl = String(b.slot || '');
+    if (!validSlot(ev, sl)) fail(400, 'bad_slot');
+    const t = `${String(slotHour(sl)).padStart(2, '0')}:00`;
+    await sb(`huddle_events?id=eq.${ev.id}`, { method: 'PATCH', body: { state: 'locked', final_date: slotDay(sl), final_time: t, time_mode: 'set', updated_at: nowIso() } });
+    await systemLine(ev.id, ctx.me.id, `locked it in for ${fmtDayS(slotDay(sl))} at ${fmtTimeS(t)}`);
+    return { event: (await eventBundle([await getEvent(ev.id)]))[0] };
   },
 
   // Range events: mark or clear many days at once (Weekends / All Days / Clear)
@@ -390,6 +431,7 @@ const handlers = {
       method: 'POST', prefer: 'return=representation',
       body: [{ title, kind, preset_key: clean(b.preset_key, 40) || null, subject_id, state, final_date, final_time, time_mode, bring_list: !!b.bring_list,
         art_key: clean(b.art_key, 30) || null, range_start: b.date_mode === 'range' ? b.range_start : null, range_end: b.date_mode === 'range' ? b.range_end : null,
+        ...(b.date_mode === 'range' ? gridHours(b) : {}),
         location: clean(b.location, 160) || null, notes: clean(b.notes, 1000) || null, creator_id: me.id, created_at: nowIso(), updated_at: nowIso() }],
     });
     const ev = ins[0];
@@ -418,6 +460,7 @@ const handlers = {
     if (b.notes !== undefined) body.notes = clean(b.notes, 1000) || null;
     if (b.bring_list !== undefined) body.bring_list = !!b.bring_list;
     if (b.art_key !== undefined) body.art_key = clean(b.art_key, 30) || null;
+    if (b.grid !== undefined) { if (!ev.range_start || ev.state !== 'planning') fail(409, 'not_range'); Object.assign(body, gridHours(b)); }
     if (b.time_mode !== undefined) body.time_mode = oneOf(b.time_mode, TIME_MODES, 'bad_time_mode');
     const mode = body.time_mode || ev.time_mode;
     if (ev.state === 'locked') {
