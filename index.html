@@ -334,6 +334,8 @@ input[type=date].input,input[type=time].input{display:flex;align-items:center}
 .gl{font-size:12px;font-weight:800;color:var(--ink-3);display:flex;align-items:center;justify-content:flex-end;padding-right:3px;white-space:nowrap}
 .gc{height:34px;border-radius:8px;background:rgba(255,255,255,.85);border:1.5px solid rgba(120,80,40,.09);font-size:12px;font-weight:850;color:#fff;display:grid;place-items:center;transition:background .12s}
 .gc.on{background:var(--going);border-color:var(--going)}
+.gc.wide{justify-content:start;padding:0 10px;color:var(--ink);font-weight:750;text-align:left;overflow:hidden}
+.gc.wide span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .gc.past{opacity:.35;pointer-events:none}
 .gc.pick{outline:3px solid var(--amber);outline-offset:-2px}
 .gpager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
@@ -409,16 +411,83 @@ input[type=date].input,input[type=time].input{display:flex;align-items:center}
 .optedit{display:flex;gap:8px;margin-bottom:10px;align-items:center}
 .optedit .input{flex:1;min-width:0}
 .optedit .x{width:48px;height:48px;border-radius:14px;background:var(--cant-soft);color:var(--cant);font-size:22px;font-weight:800;flex:none}
+/* ================= My Days ================= */
+.wk{display:grid;grid-template-columns:52px repeat(3,1fr);gap:6px;align-items:center}
+.wk .d{font-weight:800;font-size:16px}
+.wk .hd{font-size:13px;font-weight:750;color:var(--ink-3);text-align:center}
+.wk button{min-height:46px;border-radius:14px;background:rgba(255,255,255,.75);font-size:15px;font-weight:750;color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line);transition:transform .15s var(--spring),background .15s}
+.wk button:active{transform:scale(.94)}
+.wk button.busy{background:var(--cant-soft);color:var(--cant);box-shadow:inset 0 0 0 2px var(--cant)}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.mcal .dow{text-align:center;font-size:13px;font-weight:750;color:var(--ink-3)}
+.mday{aspect-ratio:1;min-height:44px;border-radius:12px;background:rgba(255,255,255,.75);font-weight:800;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:inset 0 0 0 1px var(--line);position:relative}
+.mday small{font-size:10px;font-weight:800;letter-spacing:.02em}
+.mday.free{background:var(--going-soft);color:var(--going);box-shadow:inset 0 0 0 2px var(--going)}
+.mday.busy{background:var(--cant-soft);color:var(--cant);box-shadow:inset 0 0 0 2px var(--cant)}
+.mday.part small{color:var(--maybe)}
+.mday.wbusy{background:rgba(201,87,63,.12);color:var(--cant)}
+.mday.past{opacity:.35;pointer-events:none}
+.mday.today::after{content:"";position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--amber-2)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;color:var(--ink-2);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.freehint{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:rgba(63,150,99,.1);font-size:15px;color:var(--ink-2)}
+.freehint b{color:var(--going)}
+.seg3{display:flex;background:rgba(255,255,255,.6);border-radius:14px;padding:3px;gap:3px;box-shadow:inset 0 0 0 1px var(--line)}
+.seg3 button{flex:1;min-height:40px;border-radius:11px;font-weight:750;font-size:15px;color:var(--ink-2)}
+.seg3 button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px -3px rgba(110,60,15,.3)}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 4px}
+.setrow .seg3{width:210px;flex:none}
+.screencheck{font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--ink-3);word-break:break-all;margin-top:10px}
+
+/* ================= iPhone Duo (duo-skill v1) ================= */
+:root{--sar:env(safe-area-inset-right,0px);--rail:62px;--railpad:0px}
+.rail{display:none}
+html[data-duo]{--rail-top:246px;--railpad:calc(max(var(--sar), var(--rail) + 14px) + 10px)}
+html[data-duo^="open"]{--rail-top:250px}
+html[data-duo],html[data-duo] body{height:100%;overflow:hidden;background:#F8ECDC}
+html[data-duo] #app{position:fixed;left:0;top:0;width:var(--W);height:var(--H);display:flex;flex-direction:column}
+html[data-duo] #app>main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;width:100%}
+html[data-duo] .wrap{padding-right:var(--railpad)}
+html[data-duo] .top{padding-top:calc(env(safe-area-inset-top) + 26px)}
+html[data-duo] .top .wrap{max-width:none}
+html[data-duo] #app>main.wrap{max-width:none;padding-left:max(18px,calc((100% - var(--railpad) - 720px)/2));padding-right:max(var(--railpad),calc((100% - var(--railpad) - 720px)/2 + var(--railpad)))}
+html[data-duo="open-landscape"] #app>main.wrap{padding-left:28px;padding-right:calc(var(--railpad) + 10px)}
+html[data-duo] main{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
+html[data-duo][data-short] main{padding-bottom:40px}
+html[data-duo] .fab,html[data-duo] .top .hide-duo{display:none}
+html[data-duo] .composer{right:var(--railpad)}
+html[data-duo][data-short] .composer{padding-bottom:10px}
+html[data-duo] .composer .wrap{padding-right:18px}
+html[data-duo] .sheet{right:var(--railpad);margin:0 auto}
+html[data-duo][data-short] .sheet{padding-bottom:22px}
+html[data-duo] .toast{left:calc((100% - var(--railpad)) / 2);max-width:calc(100% - var(--railpad) - 30px)}
+html[data-duo] .strip{margin-right:calc(-1 * var(--railpad));padding-right:var(--railpad)}
+html[data-duo] .rail{position:fixed;z-index:40;top:calc(var(--rail-top) * var(--k,1));right:max(6px,calc((var(--sar) - var(--rail)) / 2));width:var(--rail);display:flex;flex-direction:column;gap:6px;padding:6px 0;border-radius:24px}
+.rail button{position:relative;min-height:60px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:800;color:var(--ink-2);z-index:1;transition:color .2s}
+.rail button svg{width:24px;height:24px}
+.rail button.on{color:var(--amber-2)}
+.rail button.new{color:#fff}
+.rail button.new::before{content:"";position:absolute;inset:4px 6px;border-radius:16px;background:linear-gradient(145deg,#F6A84E,#DC7424);z-index:-1;box-shadow:0 6px 14px -6px rgba(200,100,20,.6)}
+.rail .bub{position:absolute;left:4px;right:4px;height:60px;border-radius:18px;background:rgba(255,255,255,.85);box-shadow:0 4px 14px -6px rgba(110,60,15,.35),inset 0 0 0 1px rgba(255,255,255,.9);transition:transform .45s var(--spring),opacity .2s;z-index:0}
+/* Seated: event page splits at the fold */
+html[data-duo][data-seated] #app>main.evgrid{position:relative;overflow:hidden;display:block}
+html[data-duo="open-portrait"][data-seated] main.evgrid .hero{position:absolute;left:18px;right:var(--railpad);top:0;height:calc(var(--fold) - var(--mtop,0px) - 20px);overflow:auto;margin:0}
+html[data-duo="open-portrait"][data-seated] main.evgrid .evright{position:absolute;left:18px;right:var(--railpad);top:calc(var(--fold) - var(--mtop,0px) + 20px);bottom:0;overflow:auto;padding-bottom:110px}
+html[data-duo="open-landscape"][data-seated] main.evgrid .hero{position:absolute;left:18px;width:calc(var(--fold) - 38px);top:0;bottom:12px;overflow:auto;margin:0}
+html[data-duo="open-landscape"][data-seated] main.evgrid .evright{position:absolute;left:calc(var(--fold) + 20px);right:var(--railpad);top:0;bottom:0;overflow:auto;padding-bottom:110px}
+html[data-duo="open-landscape"][data-seated] .composer{left:calc(var(--fold) + 20px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <div class="bgfx"><i></i><i></i><i></i></div>
+<div id="lv" style="position:fixed;left:0;top:0;width:100lvw;height:100lvh;visibility:hidden;pointer-events:none"></div>
 <div id="probe" style="position:fixed;inset:0;pointer-events:none;visibility:hidden"></div>
 <div id="app"></div>
+<nav class="rail glass" id="rail" aria-label="Main"></nav>
 <script>
 'use strict';
-const APP_VERSION = 'huddle-6';
+const APP_VERSION = 'huddle-7';
 // Links people copy (invite, calendar) always use the real address, even if the app was opened through a Vercel backup address
 const SITE_ORIGIN = /\.vercel\.app$/.test(location.hostname) ? 'https://huddle.zerogee.dev' : location.origin;
 const $ = (s, el = document) => el.querySelector(s);
@@ -431,7 +500,7 @@ if (isStandalone()) document.documentElement.classList.add('standalone');
 
 // iOS home-screen apps can get a layout viewport shorter than the screen: stretch bottom bars by the gap
 function fixGap() {
-  if (!isStandalone()) return;
+  if (!isStandalone() || document.documentElement.hasAttribute('data-duo')) { document.documentElement.style.setProperty('--gap', '0px'); return; }
   const h = $('#probe').getBoundingClientRect().height;
   const portrait = matchMedia('(orientation: portrait)').matches;
   const sh = portrait ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
@@ -440,7 +509,65 @@ function fixGap() {
 }
 addEventListener('resize', fixGap); fixGap();
 let gridResizeT = null;
-addEventListener('resize', () => { clearTimeout(gridResizeT); gridResizeT = setTimeout(() => { const e = S.events && route().view === 'e' && S.tab === 'details' && S.events.find((x) => x.id === route().id); if (e && e.grid_start != null && e.state === 'planning' && !$('.sheet')) renderDetails(e); }, 250); });
+addEventListener('resize', () => { clearTimeout(gridResizeT); gridResizeT = setTimeout(() => { const e = S.events && route().view === 'e' && S.tab === 'details' && S.events.find((x) => x.id === route().id); if (e && timeStage(e) && !$('.sheet') && !duoTyping()) renderDetails(e); }, 250); });
+
+/* ===== Duo core (duo-skill v1) ===== */
+const DUO_SIZES = [[466, 678], [669, 951], [808, 1148]];
+const DUO_TOL = 14;
+const LV = document.getElementById('lv');
+const duoLS = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
+const duoAll = () => DUO_SIZES.flatMap(([a, b]) => [[a, b], [b, a]]);
+const near = (x, y) => Math.abs(x - y) <= DUO_TOL;
+function duoPosture() { try { if (navigator.devicePosture) return navigator.devicePosture.type; if (matchMedia('(device-posture: folded)').matches) return 'folded'; } catch (e) {} return null; }
+function duoSegFold() { try { const s = window.viewport && window.viewport.segments; if (s && s.length === 2) { const [a, b] = s; return a.x === b.x ? (a.y + a.height + b.y) / 2 : (a.x + a.width + b.x) / 2; } } catch (e) {} return null; }
+function duoRead() {
+  const setting = duoLS('duo.layout') || 'auto';
+  if (duoAll().some(([w, h]) => near(screen.width, w) && near(screen.height, h))) duoLS('duo.seen', '1');
+  const W = Math.round(Math.max(innerWidth, LV.offsetWidth));
+  const Hw = Math.round(innerHeight);
+  let m = null;
+  for (const [w, h] of duoAll()) {
+    if (!near(w, W) || Hw > h + DUO_TOL) continue;
+    if (!m || Math.abs(h - Hw) < Math.abs(m[1] - Hw)) m = [w, h];
+  }
+  const on = setting === 'on' || (setting === 'auto' && !!m && duoLS('duo.seen') === '1');
+  if (!on || setting === 'off') return { on: false, W, Hw, m };
+  const sw = m ? m[0] : W, sh = m ? m[1] : Hw;
+  const closed = Math.max(sw, sh) < 700, land = sw > sh;
+  const seatedSet = duoLS('duo.seated') || 'auto';
+  const seated = !closed && (seatedSet === 'on' || (seatedSet === 'auto' && duoPosture() === 'folded'));
+  return { on: true, pose: closed ? 'closed' : land ? 'open-landscape' : 'open-portrait', seated,
+    W: Math.min(sw, W), H: Math.min(sh, Hw), sw, sh, gap: sh - Hw,
+    fold: duoSegFold() ?? (land ? sw / 2 : sh / 2), k: Math.max(sw, sh) >= 1100 ? 1.2 : 1 };
+}
+let duoKey = '', duoPend = null, duoPendAt = 0, duoTimer = null, DUO = { on: false };
+const duoTyping = () => { const a = document.activeElement; return a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable); };
+function duoApply(force) {
+  if (duoTyping() && !force) return;
+  const d = duoRead(), key = JSON.stringify(d);
+  if (key === duoKey) { duoPend = null; return; }
+  if (!force) { if (duoPend !== key) { duoPend = key; duoPendAt = performance.now(); return; }
+    if (performance.now() - duoPendAt < 180) return; }
+  duoKey = key; duoPend = null; const wasOn = DUO.on; DUO = d;
+  const r = document.documentElement, app = document.getElementById('app');
+  if (!d.on) { r.removeAttribute('data-duo'); r.removeAttribute('data-seated'); r.removeAttribute('data-short');
+    ['--W', '--H', '--fold', '--k'].forEach((p) => app.style.removeProperty(p)); }
+  else { r.dataset.duo = d.pose; r.toggleAttribute('data-seated', d.seated); r.toggleAttribute('data-short', d.gap > 30);
+    app.style.setProperty('--W', d.W + 'px'); app.style.setProperty('--H', d.H + 'px');
+    r.style.setProperty('--fold', d.fold + 'px'); r.style.setProperty('--k', d.k); }
+  fixGap();
+  dispatchEvent(new CustomEvent('duochange', { detail: { d, wasOn } }));
+}
+function duoKick() { let n = 0; clearInterval(duoTimer); duoApply(); duoTimer = setInterval(() => { duoApply(); if (++n >= 16) clearInterval(duoTimer); }, 100); }
+['resize', 'orientationchange'].forEach((e) => addEventListener(e, duoKick));
+if (window.visualViewport) visualViewport.addEventListener('resize', duoKick);
+if (navigator.devicePosture) navigator.devicePosture.addEventListener('change', duoKick);
+addEventListener('focusout', () => setTimeout(duoKick, 350));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) duoKick(); });
+function scroller() { if (DUO.on) { if (DUO.seated && $('main.evgrid .evright')) return $('main.evgrid .evright'); const m = $('#app>main'); if (m) return m; } return document.scrollingElement; }
+function toTop() { scrollTo(0, 0); $$('#app>main,.evright').forEach((s) => (s.scrollTop = 0)); }
+function setMtop() { const m = $('#app>main'); document.documentElement.style.setProperty('--mtop', DUO.on && m ? m.offsetTop + 'px' : '0px'); }
+addEventListener('duochange', () => { setMtop(); paintRail(); if (S && S.me && !$('.sheet')) { if (route().view === 'settings') render(); else if (route().view === 'days') render(); } });
 
 /* ================= Icons ================= */
 const I = {
@@ -572,10 +699,13 @@ function isPast(ev) {
   if (ev.state === 'locked') return ev.final_date < t;
   return ev.options.length > 0 && ev.options.every((o) => o.day < t);
 }
+// Range + time grid events go day first, then time: the grid opens once the day is locked in
+const timeStage = (ev) => ev.grid_start != null && ev.state === 'locked' && ev.time_mode === 'tbd' && !!ev.final_date;
 const timePoll = (ev) => (ev.proposals || []).filter((p) => p.kind === 'time');
 const changes = (ev) => (ev.proposals || []).filter((p) => p.kind === 'change');
 function whenText(ev, long) {
-  if (ev.state !== 'locked') return ev.range_start ? `${ev.grid_start != null ? 'Picking a Time' : 'Picking a Day'} · ${fmtShort(ev.range_start)} – ${fmtShort(ev.range_end)}` : timePoll(ev).length ? 'Picking a Date and Time' : 'Picking a Date';
+  if (timeStage(ev)) return `${fmtDay(ev.final_date, long)} · Picking a Time`;
+  if (ev.state !== 'locked') return ev.range_start ? `Picking a Day · ${fmtShort(ev.range_start)} – ${fmtShort(ev.range_end)}` : timePoll(ev).length ? 'Picking a Date and Time' : 'Picking a Date';
   const d = fmtDay(ev.final_date, long);
   if (ev.time_mode === 'set' && ev.final_time) return `${d} · ${fmtTime(ev.final_time)}`;
   if (ev.time_mode === 'allday') return `${d} · All Day`;
@@ -584,11 +714,10 @@ function whenText(ev, long) {
 // What this person still owes the event: an answer, a time vote, or a vote on a suggested change
 function needsFrom(ev) {
   if (!invited(ev) || isPast(ev)) return null;
-  const pickLabel = ev.grid_start != null ? 'Pick Your Times' : 'Pick Your Days';
-  if (!myRsvp(ev)) return ev.range_start && ev.state === 'planning' ? pickLabel : 'Tap to Answer';
+  if (!myRsvp(ev)) return ev.range_start && ev.state === 'planning' ? 'Pick Your Days' : timeStage(ev) ? 'Pick Your Times' : 'Tap to Answer';
   const me = S.me.id;
-  if (ev.grid_start != null && ev.state === 'planning' && myRsvp(ev).answer !== 'cant' && !(ev.avail[me] || []).length) return pickLabel;
-  if (ev.range_start && ev.grid_start == null && ev.state === 'planning' && myRsvp(ev).answer !== 'cant' && !ev.options.some((o) => o.votes.includes(me))) return 'Pick Your Days';
+  if (timeStage(ev) && myRsvp(ev).answer !== 'cant' && !(ev.avail[me] || []).some((x) => x.startsWith(ev.final_date))) return 'Pick Your Times';
+  if (ev.range_start && ev.state === 'planning' && myRsvp(ev).answer !== 'cant' && !ev.options.some((o) => o.votes.includes(me))) return 'Pick Your Days';
   if (changes(ev).some((p) => !p.yes.includes(me) && !p.no.includes(me))) return 'Vote on a Change';
   const tp = timePoll(ev); if (tp.length && !tp.some((p) => p.yes.includes(me))) return 'Pick a Time';
   return null;
@@ -689,14 +818,41 @@ addEventListener('hashchange', () => { closeAllSheets(); render(); });
 
 function render() {
   stopChat();
+  requestAnimationFrame(() => { paintRail(); setMtop(); });
   const app = $('#app');
   if (!S.token) return renderJoin(app);
   if (!S.me) { app.innerHTML = ''; return; }
   const r = route();
   if (r.view === 'e' && r.id) return renderEvent(app, r.id);
   if (r.view === 'settings') return renderSettings(app);
+  if (r.view === 'days') return renderDays(app);
   if (r.view === 'admin' && S.admin && S.me.is_admin) return renderAdmin(app);
   renderHome(app);
+}
+const RAIL_I = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></svg>',
+  days: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 15l2.2 2.2 4.6-4.6"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+};
+function paintRail() {
+  const nav = $('#rail'); if (!nav) return;
+  if (!DUO.on || !S.token || !S.me) { nav.innerHTML = ''; return; }
+  const v = route().view, on = v === 'days' ? 'days' : v === 'settings' || v === 'admin' ? 'settings' : 'home';
+  if (!nav.firstChild) {
+    nav.innerHTML = `<span class="bub"></span>
+      <button data-rail="home" aria-label="Home">${RAIL_I.home}Home</button>
+      <button data-rail="days" aria-label="My Days">${RAIL_I.days}My Days</button>
+      <button data-rail="new" class="new" aria-label="New Event">${RAIL_I.plus}New</button>
+      <button data-rail="settings" aria-label="Settings">${I.gear}Settings</button>`;
+    $$('[data-rail]', nav).forEach((b) => (b.onclick = () => {
+      const k = b.dataset.rail;
+      if (k === 'new') { if (route().view !== 'home') go('#/'); return newEventFlow(); }
+      closeAllSheets(); toTop(); go(k === 'home' ? '#/' : '#/' + k);
+    }));
+  }
+  $$('[data-rail]', nav).forEach((b) => b.classList.toggle('on', b.dataset.rail === on));
+  const tgt = $(`[data-rail="${on}"]`, nav), bub = $('.bub', nav);
+  if (tgt && bub) bub.style.transform = `translateY(${tgt.offsetTop}px)`;
 }
 function header(inner) {
   return `<header class="top"><div class="wrap">${inner}</div></header>`;
@@ -801,6 +957,7 @@ function a2hsSheet() {
 /* ================= Boot ================= */
 async function boot() {
   const d = await api('boot', { standalone: isStandalone() });
+  S.schedule = d.schedule || { weekly: {}, days: {} };
   S.me = d.me; S.people = d.people; S.events = d.events; S.deps = d.dependents; S.defaultLead = d.default_lead_days; S.today = d.today;
   if (d.version && d.version !== APP_VERSION) showUpdate();
   syncAvatars();
@@ -855,7 +1012,7 @@ function renderHome(app) {
   const up = evs.filter((e) => !isPast(e)).sort((a, b) => (eventDay(a) || '9999').localeCompare(eventDay(b) || '9999'));
   const past = evs.filter(isPast).sort((a, b) => (eventDay(b) || '').localeCompare(eventDay(a) || ''));
   const needs = up.filter((e) => needsFrom(e));
-  app.innerHTML = header(`${logoHTML()}<div class="spacer"></div>${S.admin ? '<a class="adminpill" href="#/admin">Admin</a>' : ''}<button class="iconbtn glass" aria-label="Settings" onclick="go('#/settings')">${I.gear}</button>`) +
+  app.innerHTML = header(`${logoHTML()}<div class="spacer"></div>${S.admin ? '<a class="adminpill" href="#/admin">Admin</a>' : ''}<button class="iconbtn glass hide-duo" aria-label="Settings" onclick="go('#/settings')">${I.gear}</button>`) +
   `<main class="wrap view">
     ${needs.length ? `<div class="section-title">Needs Your Answer <small>${needs.length}</small></div><div class="strip">${needs.map((e) => { const a = evArt(e); return `<button class="needs glass" data-ev="${e.id}">${emoHTML(a)}<span style="min-width:0"><b>${esc(e.title)}</b><span>${needsFrom(e)}</span></span></button>`; }).join('')}</div>` : ''}
     <div class="section-title">Coming Up</div>
@@ -893,7 +1050,7 @@ function renderEvent(app, id) {
   $$('.tabs button').forEach((b) => (b.onclick = () => { S.tab = b.dataset.tab; renderEvent(app, id); }));
   if (manage) $('#evMore').onclick = () => eventMenu(ev);
   const ac = $('#addCal'); if (ac) ac.onclick = calendarSheet;
-  if (S.tab === 'chat') renderChat(ev); else renderDetails(ev);
+  if (S.tab === 'chat') renderChat(ev); else { renderDetails(ev); autoFill(ev); }
 }
 const ANSWER_LABEL = { going: 'Going', cant: 'Can’t Make It', maybe: 'Not Sure' };
 function ansButtons(cur, attr) {
@@ -924,7 +1081,8 @@ function renderDetails(ev) {
   }
   html += changesPanel(ev);
   html += timePollPanel(ev);
-  if (ev.state === 'planning') html += ev.grid_start != null ? gridPanel(ev) : ev.range_start ? rangePanel(ev) : datesPanel(ev);
+  if (ev.state === 'planning') html += ev.range_start ? rangePanel(ev) : datesPanel(ev);
+  if (timeStage(ev)) html += gridPanel(ev);
   if (ev.bring_list) html += bringPanel(ev);
   if (ev.state === 'locked' && invited(ev) && !isPast(ev)) html += flexPanel(ev);
   html += whosComing(ev);
@@ -995,8 +1153,8 @@ function rangePanel(ev) {
     }
     months += `<div class="cal-m"><h3>${MONTHS_FULL[m.getMonth()]} ${m.getFullYear()}</h3><div class="cal-g">${cells}</div></div>`;
   }
-  return `<div class="panel glass"><h2>Which Days Work?</h2><p class="muted" style="margin:-6px 0 12px;font-size:15px">Tap every day you could make it. Darker green = more people. ${mineCount ? `You picked ${mineCount} day${mineCount === 1 ? '' : 's'}.` : ''}</p>
-    <div class="quick"><button data-rq="weekends">Weekends</button><button data-rq="all">All Days</button>${mineCount ? '<button data-rq="clear">Clear Mine</button>' : ''}</div>
+  return `<div class="panel glass"><h2>${ev.grid_start != null ? 'Step 1: Which Days Work?' : 'Which Days Work?'}</h2><p class="muted" style="margin:-6px 0 12px;font-size:15px">Tap every day you could make it. Darker green = more people. ${mineCount ? `You picked ${mineCount} day${mineCount === 1 ? '' : 's'}.` : ''}${ev.grid_start != null ? ' Once the day is locked in, everyone picks times.' : ''}</p>${freeHint(ev, 'days')}
+    <div class="quick"><button data-rq="weekends">Weekends</button><button data-rq="all">All Days</button>${hasSchedule() ? '<button data-rq="mydays">From My Days</button>' : ''}${mineCount ? '<button data-rq="clear">Clear Mine</button>' : ''}</div>
     ${months}
     ${ranked.length ? `<h2 style="margin-top:6px">Best Days</h2>${ranked.slice(0, 3).map((o) => `<div class="best-row"><span class="n">${fmtDay(o.day, true)}${o.time ? ' · ' + fmtTime(o.time) : ''}<small>${o.votes.length} can make it</small></span>${miniStack(o.votes, 6)}${manage ? `<button class="btn ${o.votes.length === top ? 'primary' : 'ghost'}" data-lock="${o.id}">${I.lock} Lock In</button>` : ''}</div>`).join('')}` : '<p class="faint" style="font-size:14px;margin:0 2px">Best days show up here once people pick.</p>'}
   </div>`;
@@ -1008,35 +1166,34 @@ function gridDays(ev) { const out = []; for (let d = ev.range_start; d <= ev.ran
 function gridCounts(ev) { const c = {}; for (const [pid, sl] of Object.entries(ev.avail || {})) for (const x of sl) (c[x] = c[x] || []).push(pid); return c; }
 function gridCols() { const w = Math.min(innerWidth, 1180) >= 860 ? Math.min(innerWidth, 1180) * 0.5 : Math.min(innerWidth, 720); return Math.max(3, Math.min(10, Math.floor((w - 36 - 32 - 40) / 46))); }
 function gridPanel(ev) {
-  const g = (S.grid[ev.id] = S.grid[ev.id] || { mode: (ev.avail[S.me.id] || []).length ? 'all' : 'mine', page: 0 });
+  const day = ev.final_date;
+  const g = (S.grid[ev.id] = S.grid[ev.id] || { mode: (ev.avail[S.me.id] || []).some((x) => x.startsWith(day)) ? 'all' : 'mine', page: 0 });
   const manage = S.admin || ev.creator_id === S.me.id, t = today();
-  const days = gridDays(ev), cols = gridCols(), pages = Math.ceil(days.length / cols);
-  if (g.page === 0 && !g.moved) { const i = days.findIndex((d) => d >= t); if (i > 0) g.page = Math.floor(i / cols); }
-  g.page = Math.min(Math.max(0, g.page), pages - 1);
-  const show = days.slice(g.page * cols, g.page * cols + cols);
-  const mine = new Set(ev.avail[S.me.id] || []), counts = gridCounts(ev);
+  const show = [day], pages = 1;
+  const mine = new Set((ev.avail[S.me.id] || []).filter((x) => x.startsWith(day))), counts = gridCounts(ev);
+  for (const k of Object.keys(counts)) if (!k.startsWith(day)) delete counts[k];
   const max = Math.max(1, ...Object.values(counts).map((a) => a.length));
-  const filled = Object.values(ev.avail || {}).filter((a) => a.length).length;
+  const filled = Object.values(ev.avail || {}).filter((a) => a.some((x) => x.startsWith(day))).length;
   let cells = `<div></div>${show.map((d) => { const x = parseDay(d); return `<div class="gh">${DOW[x.getDay()]}<b>${x.getDate()}</b></div>`; }).join('')}`;
   for (let h = ev.grid_start; h < ev.grid_end; h++) {
     cells += `<div class="gl">${hourLabel(h)}</div>`;
     for (const d of show) {
       const sl = slotOf(d, h), past = d < t;
       if (g.mode === 'mine') cells += `<div class="gc ${mine.has(sl) ? 'on' : ''} ${past ? 'past' : ''}" data-sl="${sl}"></div>`;
-      else { const n = (counts[sl] || []).length, a = n ? 0.18 + 0.72 * (n / max) : 0; cells += `<div class="gc ${past ? 'past' : ''} ${g.pick === sl ? 'pick' : ''}" data-sl="${sl}" style="${a ? `background:rgba(63,150,99,${a.toFixed(2)});border-color:transparent` : ''}">${n || ''}</div>`; }
+      else { const who = counts[sl] || [], n = who.length, a = n ? 0.18 + 0.72 * (n / max) : 0; cells += `<div class="gc wide ${past ? 'past' : ''}" data-sl="${sl}" style="${a ? `background:rgba(63,150,99,${a.toFixed(2)});border-color:transparent` : ''}">${n ? `<span>${n} · ${esc(who.map((p) => whoName(p)).join(', '))}</span>` : ''}</div>`; }
     }
   }
   const best = Object.entries(counts).filter(([sl]) => slotDay(sl) >= t).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).slice(0, 3);
   const top = best.length ? best[0][1].length : 0;
   const range = `${fmtShort(show[0])}${show.length > 1 ? ' – ' + fmtShort(show[show.length - 1]) : ''}`;
   const pickInfo = g.mode === 'all' && g.pick ? (() => { const who = counts[g.pick] || []; return `${fmtDay(slotDay(g.pick))} · ${fmtTime(pad2(slotHour(g.pick)) + ':00')}: ${who.length ? who.map((p) => whoName(p)).join(', ') : 'nobody yet'}`; })() : '';
-  return `<div class="panel glass gwrap"><h2>When Can Everyone Go?</h2>
+  return `<div class="panel glass gwrap"><h2>Step 2: What Time on ${fmtDay(day)}?</h2>
     <div class="seg" id="gmode"><button data-gm="mine" class="${g.mode === 'mine' ? 'on' : ''}">My Times</button><button data-gm="all" class="${g.mode === 'all' ? 'on' : ''}">Everyone (${filled})</button></div>
-    <p class="muted" style="margin:-4px 2px 10px;font-size:15px">${g.mode === 'mine' ? 'Drag across the hours you’re free. It saves on its own. Swipe on the times at the left to scroll.' : 'Darker = more people free. Tap a square to see who.'}</p>
-    <div class="gpager"><button data-gp="-1" ${g.page === 0 ? 'disabled' : ''} aria-label="Earlier days">‹</button><span>${range}</span><button data-gp="1" ${g.page >= pages - 1 ? 'disabled' : ''} aria-label="Later days">›</button></div>
+    <p class="muted" style="margin:-4px 2px 10px;font-size:15px">${g.mode === 'mine' ? 'Drag down the hours you’re free that day. It saves on its own. Swipe on the times at the left to scroll.' : 'Darker = more people free.'}</p>
+    ${freeHint(ev, 'hours')}
     <div class="ggrid" id="ggrid" style="grid-template-columns:40px repeat(${show.length},minmax(0,1fr))">${cells}</div>
-    ${g.mode === 'all' ? `<div class="ginfo" id="ginfo">${esc(pickInfo)}</div>` : mine.size ? `<div class="quick" style="margin:12px 0 0"><button data-gclear>Clear Mine</button></div>` : ''}
-    ${best.length ? `<h2 style="margin-top:16px">Best Times</h2>${best.map(([sl, who]) => `<div class="best-row"><span class="n">${fmtDay(slotDay(sl), true)} · ${fmtTime(pad2(slotHour(sl)) + ':00')}<small>${who.length} free</small></span>${miniStack(who, 6)}${manage ? `<button class="btn ${who.length === top ? 'primary' : 'ghost'}" data-lslot="${sl}">${I.lock} Lock In</button>` : ''}</div>`).join('')}` : '<p class="faint" style="font-size:14px;margin:12px 2px 0">Best times show up here once people add theirs.</p>'}
+    ${g.mode === 'mine' ? `<div class="quick" style="margin:12px 0 0">${hasSchedule() ? '<button data-gfill>Fill From My Days</button>' : ''}${mine.size ? '<button data-gclear>Clear Mine</button>' : ''}</div>` : ''}
+    ${best.length ? `<h2 style="margin-top:16px">Best Times</h2>${best.map(([sl, who]) => `<div class="best-row"><span class="n">${fmtTime(pad2(slotHour(sl)) + ':00')}<small>${who.length} free</small></span>${miniStack(who, 6)}${manage ? `<button class="btn ${who.length === top ? 'primary' : 'ghost'}" data-lslot="${sl}">${I.lock} Lock In</button>` : ''}</div>`).join('')}` : '<p class="faint" style="font-size:14px;margin:12px 2px 0">Best times show up here once people add theirs.</p>'}
   </div>`;
 }
 const slotDay = (sl) => sl.slice(0, 10), slotHour = (sl) => Number(sl.slice(11));
@@ -1052,10 +1209,8 @@ function bindGrid(ev) {
     if (r) { patchEvent(r.event); burst($('.hero')); toast('Locked in!'); renderEvent($('#app'), ev.id); }
   }));
   const gc = $('[data-gclear]'); if (gc) gc.onclick = async () => { const r = await run(() => api('avail_set', { event_id: ev.id, slots: [] })); if (r) { patchEvent(r.event); renderDetails(r.event); toast('Cleared your times.'); } };
-  if (g.mode === 'all') {
-    grid.onclick = (e) => { const c = e.target.closest('.gc'); if (!c) return; g.pick = g.pick === c.dataset.sl ? null : c.dataset.sl; renderDetails(ev); };
-    return;
-  }
+  const gf = $('[data-gfill]'); if (gf) gf.onclick = () => fillFromMyDays(ev, true);
+  if (g.mode === 'all') return;
   // My Times: press and drag to paint; the first square decides add or remove.
   // Only the squares block scrolling, so a swipe on the hour labels or headers still scrolls the page.
   grid.classList.add('paint');
@@ -1084,6 +1239,7 @@ function bindRange(ev) {
   }));
   $$('[data-rq]').forEach((b) => (b.onclick = async () => {
     const t = today(), q = b.dataset.rq;
+    if (q === 'mydays') return fillFromMyDays(ev, true);
     const pick = ev.options.filter((o) => o.day >= t && (q !== 'weekends' || [0, 6].includes(parseDay(o.day).getDay())));
     const r = await run(() => api('vote_many', { event_id: ev.id, option_ids: pick.map((o) => o.id), on: q !== 'clear' }));
     if (r) { patchEvent(r.event); renderDetails(r.event); toast(q === 'clear' ? 'Cleared your days.' : q === 'weekends' ? 'Saved: every weekend day' : 'Saved: every day'); }
@@ -1099,7 +1255,7 @@ function bindDates(ev) {
   }));
   $$('[data-lock]').forEach((b) => (b.onclick = async () => {
     const o = ev.options.find((x) => x.id === b.dataset.lock);
-    if (!(await confirmSheet('Lock In This Date?', `${fmtDay(o.day, true)}${o.time ? ' at ' + fmtTime(o.time) : ''}. Everyone will see it as the date.`, 'Lock It In'))) return;
+    if (!(await confirmSheet(ev.grid_start != null ? 'Lock In This Day?' : 'Lock In This Date?', ev.grid_start != null ? `${fmtDay(o.day, true)}. Next, everyone picks the times they’re free that day.` : `${fmtDay(o.day, true)}${o.time ? ' at ' + fmtTime(o.time) : ''}. Everyone will see it as the date.`, 'Lock It In'))) return;
     const r = await run(() => api('lock', { event_id: ev.id, option_id: o.id }));
     if (r) { patchEvent(r.event); burst($('.hero')); toast('Date locked in!'); renderEvent($('#app'), ev.id); }
   }));
@@ -1232,6 +1388,7 @@ function bringPanel(ev) {
     ${invited(ev) ? `<div class="addrow"><input class="input" id="bIn" maxlength="80" placeholder="Mashed potatoes, chairs…"></div><div class="btnrow" style="margin-top:8px"><button class="btn primary" id="bMine">I’ll Bring</button><button class="btn ghost" id="bNeed">We Need</button></div>` : ''}</div>`;
 }
 function flexPanel(ev) {
+  if (timeStage(ev)) return '';
   if (canManageEv(ev)) return timePoll(ev).length ? '' : `<div class="panel glass"><h2>Not Sure About the Time?</h2><p class="muted" style="margin:-6px 0 12px;font-size:15px">Offer a few times and let everyone vote.</p><button class="btn ghost block" data-tpoll-open>Let Everyone Vote on the Time</button></div>`;
   return `<div class="panel glass"><h2>Need a Different Time?</h2><p class="muted" style="margin:-6px 0 12px;font-size:15px">Suggest a new date or time. Everyone can weigh in, and ${esc(whoName(ev.creator_id))} decides.</p><button class="btn ghost block" data-suggest>Suggest a Change</button></div>`;
 }
@@ -1345,7 +1502,7 @@ function addMsgs(ev, msgs, first) {
 function paintChat(ev, jump) {
   const el = $('#chat'); if (!el) return;
   const c = S.chat[ev.id];
-  const nearBottom = innerHeight + scrollY > document.body.scrollHeight - 160;
+  const sc = scroller(), nearBottom = sc.clientHeight + sc.scrollTop > sc.scrollHeight - 160;
   if (!c.msgs.length) { el.innerHTML = '<div class="chat-empty">💬<br>No messages yet. Say hi!</div>'; return; }
   let html = '', lastDay = '', lastWho = '';
   for (const m of c.msgs) {
@@ -1359,7 +1516,7 @@ function paintChat(ev, jump) {
   }
   el.innerHTML = html;
   $$('.msg', el).forEach((n) => { const m = c.msgs.find((x) => x.id === Number(n.dataset.mid)); if (m.deleted || !(isMe(m.person_id) || S.admin)) return; longPress(n, () => msgMenu(ev, m)); });
-  if (jump || nearBottom) requestAnimationFrame(() => scrollTo({ top: document.body.scrollHeight, behavior: jump ? 'auto' : 'smooth' }));
+  if (jump || nearBottom) requestAnimationFrame(() => { const s2 = scroller(); s2.scrollTo({ top: s2.scrollHeight, behavior: jump ? 'auto' : 'smooth' }); });
 }
 function longPress(el, fn) { let t; el.addEventListener('pointerdown', () => { t = setTimeout(fn, 550); }); ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach((e) => el.addEventListener(e, () => clearTimeout(t))); el.addEventListener('contextmenu', (e) => e.preventDefault()); }
 async function msgMenu(ev, m) {
@@ -1554,6 +1711,102 @@ async function createEvent(sh) {
   patchEvent(r.event); closeSheet(true); S.tab = 'details'; go('#/e/' + r.event.id); burst($('.hero')); toast('Event created! 🎉');
 }
 
+/* ================= My Days ================= */
+// Your own schedule: a usual week plus days you mark by hand. Only you see it; it fills in your picks.
+const PARTS = [['am', 'Morning'], ['pm', 'Afternoon'], ['eve', 'Evening']];
+const partOf = (h) => (h < 12 ? 'am' : h < 17 ? 'pm' : 'eve');
+const hasSchedule = () => !!S.schedule && (Object.keys(S.schedule.weekly || {}).length > 0 || Object.keys(S.schedule.days || {}).length > 0);
+const weekBusy = (d) => (S.schedule.weekly || {})[parseDay(d).getDay()] || [];
+function dayFree(d) { const x = (S.schedule.days || {})[d]; if (x) return x === 'free'; return weekBusy(d).length < 3; }
+function hourFree(d, h) { const x = (S.schedule.days || {})[d]; if (x) return x === 'free'; return !weekBusy(d).includes(partOf(h)); }
+let daysSaveT = null;
+function saveSchedule() {
+  clearTimeout(daysSaveT);
+  daysSaveT = setTimeout(async () => { const r = await run(() => api('schedule_set', S.schedule)); if (r) { S.schedule = r.schedule; toast('Saved'); } }, 600);
+}
+function renderDays(app, quiet) {
+  S.dm = S.dm || 0;
+  const keep = quiet ? scroller().scrollTop : 0;
+  const t = today(), base = parseDay(t), m = new Date(base.getFullYear(), base.getMonth() + S.dm, 1);
+  const first = m.getDay(), nd = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+  const W = S.schedule.weekly || {}, D = S.schedule.days || {};
+  const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  let wk = `<div></div>${PARTS.map(([, l]) => `<div class="hd">${l}</div>`).join('')}`;
+  for (let i = 0; i < 7; i++) wk += `<div class="d">${names[i]}</div>${PARTS.map(([k, l]) => { const on = (W[i] || []).includes(k); return `<button class="${on ? 'busy' : ''}" data-wk="${i}" data-pt="${k}" aria-label="${names[i]} ${l}: ${on ? 'busy' : 'free'}">${on ? 'Busy' : '—'}</button>`; }).join('')}`;
+  let cal = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => `<div class="dow">${d}</div>`).join('') + '<div></div>'.repeat(first);
+  for (let d = 1; d <= nd; d++) {
+    const key = ymd(new Date(m.getFullYear(), m.getMonth(), d)), x = D[key], wb = weekBusy(key);
+    const cls = x ? x : wb.length === 3 ? 'wbusy' : wb.length ? 'part' : '';
+    const lab = x === 'free' ? 'FREE' : x === 'busy' ? 'BUSY' : wb.length === 3 ? 'busy' : wb.length ? wb.map((p) => ({ am: 'AM', pm: 'PM', eve: 'EVE' })[p]).join(' ') : '';
+    cal += `<button class="mday ${cls} ${key < t ? 'past' : ''} ${key === t ? 'today' : ''}" data-md="${key}">${d}${lab ? `<small>${lab}</small>` : ''}</button>`;
+  }
+  app.innerHTML = header(`<button class="iconbtn hide-duo" aria-label="Back" onclick="go('#/')">${I.back}</button><h2 style="font-size:22px">My Days</h2>`) +
+  `<main class="wrap ${quiet ? '' : 'view'}">
+    <p class="muted" style="margin:4px 2px 14px;font-size:15px">Mark when you’re free or busy. Huddle fills in your picks on new events, and you can still change them. <b>Only you see this.</b> Planners just see how many people are free, never who.</p>
+    <div class="panel glass"><h2>My Usual Week</h2><p class="muted" style="margin:-6px 0 12px;font-size:15px">Tap the times you’re usually busy, like work.</p><div class="wk">${wk}</div></div>
+    <div class="panel glass"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><button class="iconbtn" data-mm="-1" ${S.dm <= 0 ? 'disabled style="opacity:.3"' : ''} aria-label="Earlier month">${I.back}</button><h2 style="margin:0">${m.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h2><button class="iconbtn" data-mm="1" ${S.dm >= 11 ? 'disabled style="opacity:.3"' : ''} aria-label="Later month" style="transform:scaleX(-1)">${I.back}</button></div>
+      <p class="muted" style="margin:0 0 10px;font-size:15px">Tap a day: Free → Busy → back to your usual week.</p>
+      <div class="mcal">${cal}</div>
+      <div class="legend"><span><i style="background:var(--going-soft);box-shadow:inset 0 0 0 2px var(--going)"></i>Free</span><span><i style="background:var(--cant-soft);box-shadow:inset 0 0 0 2px var(--cant)"></i>Busy</span><span><i style="background:rgba(201,87,63,.12)"></i>Busy all day (usual week)</span><span><i style="background:#fff;box-shadow:inset 0 0 0 1px var(--line)"></i>Part busy</span></div>
+    </div>
+  </main>`;
+  if (quiet) scroller().scrollTop = keep;
+  $$('[data-wk]').forEach((b) => (b.onclick = () => {
+    const i = b.dataset.wk, k = b.dataset.pt; S.schedule.weekly = S.schedule.weekly || {};
+    const cur = new Set(S.schedule.weekly[i] || []); cur.has(k) ? cur.delete(k) : cur.add(k);
+    if (cur.size) S.schedule.weekly[i] = PARTS.map((p) => p[0]).filter((p) => cur.has(p)); else delete S.schedule.weekly[i];
+    renderDays(app, true); saveSchedule();
+  }));
+  $$('[data-md]').forEach((b) => (b.onclick = () => {
+    const k = b.dataset.md; S.schedule.days = S.schedule.days || {};
+    const x = S.schedule.days[k]; if (!x) S.schedule.days[k] = 'free'; else if (x === 'free') S.schedule.days[k] = 'busy'; else delete S.schedule.days[k];
+    renderDays(app, true); saveSchedule();
+  }));
+  $$('[data-mm]').forEach((b) => (b.onclick = () => { S.dm = Math.max(0, Math.min(11, S.dm + Number(b.dataset.mm))); renderDays(app, true); }));
+}
+// Fill my picks on an event from My Days (range days, or hours on the locked day)
+async function fillFromMyDays(ev, manual) {
+  if (!hasSchedule() || !invited(ev)) return false;
+  const t = today();
+  if (ev.range_start && ev.state === 'planning') {
+    const pick = ev.options.filter((o) => o.day >= t && dayFree(o.day)).map((o) => o.id);
+    const r = await run(() => api('vote_many', { event_id: ev.id, option_ids: pick, on: true }));
+    if (r) { patchEvent(r.event); renderDetails(r.event); toast(pick.length ? `Filled ${pick.length} day${pick.length === 1 ? '' : 's'} from My Days. Change anything.` : 'My Days has you busy every day in this range.'); }
+    return true;
+  }
+  if (timeStage(ev)) {
+    const d = ev.final_date, slots = [];
+    for (let h = ev.grid_start; h < ev.grid_end; h++) if (hourFree(d, h)) slots.push(`${d}@${pad2(h)}`);
+    const r = await run(() => api('avail_set', { event_id: ev.id, slots }));
+    if (r) { (S.grid[ev.id] = S.grid[ev.id] || {}).mode = 'mine'; patchEvent(r.event); renderDetails(r.event); toast(slots.length ? `Filled your times from My Days. Change anything.` : 'My Days has you busy all of those hours.'); }
+    return true;
+  }
+  return false;
+}
+// Runs once per event (and stage) when you open it and haven't picked yet
+function autoFill(ev) {
+  if (!hasSchedule() || !invited(ev) || (myRsvp(ev) && myRsvp(ev).answer === 'cant')) return;
+  const me = S.me.id;
+  if (ev.range_start && ev.state === 'planning') {
+    if (LS.get('huddle_af_' + ev.id) || ev.options.some((o) => o.votes.includes(me))) return;
+    LS.set('huddle_af_' + ev.id, '1'); fillFromMyDays(ev);
+  } else if (timeStage(ev)) {
+    if (LS.get('huddle_aft_' + ev.id) || (ev.avail[me] || []).some((x) => x.startsWith(ev.final_date))) return;
+    LS.set('huddle_aft_' + ev.id, '1'); fillFromMyDays(ev);
+  }
+}
+function freeHint(ev, kind) {
+  const f = ev.free; if (!f) return '';
+  if (kind === 'days') {
+    const t = today(), top = Object.entries(f.days).filter(([d, n]) => d >= t && n).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3);
+    if (!top.length) return '';
+    return `<div class="freehint">From everyone’s My Days (${f.people} set up): ${top.map(([d, n]) => `<b>${fmtShort(d)}</b> ${n} free`).join(' · ')}</div>`;
+  }
+  const top = Object.entries(f.hours).filter(([, n]) => n).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3);
+  if (!top.length) return '';
+  return `<div class="freehint">From everyone’s My Days (${f.people} set up): ${top.map(([sl, n]) => `<b>${fmtTime(sl.slice(-2) + ':00')}</b> ${n} free`).join(' · ')}</div>`;
+}
+
 /* ================= Settings ================= */
 function renderSettings(app) {
   const lead = S.me.lead_time_days;
@@ -1564,13 +1817,23 @@ function renderSettings(app) {
       <button class="toggle-row" id="useDef" style="width:100%;text-align:left;margin-top:0"><div class="t">Use the Family Default<small>${leadText(S.defaultLead).replace(/^about /, '')}</small></div><span class="sw ${lead == null ? 'on' : ''}"></span></button>
       <div class="stepper ${lead == null ? 'hidden' : ''}" id="leadStep" style="margin-top:14px;justify-content:center"><button data-d="-7">−</button><b id="leadVal">${lead == null ? '' : leadLabel(lead)}</b><button data-d="7">+</button></div></div>
     <div class="panel glass list" style="padding:6px">
+      <button class="lrow" id="daysRow"><span class="n">My Days<small>When you’re usually free or busy · only you see it</small></span>${I.chev}</button>
       <button class="lrow" id="calRow"><span class="n">Add Huddle to My Calendar<small>Apple, Google or Outlook · stays up to date</small></span>${I.chev}</button>
       <button class="lrow" id="chPin"><span class="n">Change PIN</span>${I.chev}</button>
       ${!isStandalone() ? `<button class="lrow" id="a2"><span class="n">Add Huddle to Home Screen<small>For notifications</small></span>${I.chev}</button>` : ''}
       <button class="lrow" id="so" style="color:var(--cant)"><span class="n">Sign Out</span></button>
     </div>
-    <p class="vers">${APP_VERSION} · ${innerWidth}×${innerHeight}</p>
+    <div class="panel glass"><h2>iPhone Duo</h2>
+      <div class="setrow"><span>Duo Layout</span><div class="seg3" data-set="duo.layout">${['auto', 'on', 'off'].map((v) => `<button data-v="${v}" class="${(duoLS('duo.layout') || 'auto') === v ? 'on' : ''}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div></div>
+      <div class="setrow"><span>Seated</span><div class="seg3" data-set="duo.seated">${['auto', 'on', 'off'].map((v) => `<button data-v="${v}" class="${(duoLS('duo.seated') || 'auto') === v ? 'on' : ''}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div></div>
+      <div class="screencheck" id="scheck"></div></div>
+    <p class="vers">${APP_VERSION}</p>
   </main>`;
+  const sc = () => { const d = duoRead(), sar = getComputedStyle(document.documentElement).getPropertyValue('--sar').trim(), probe = document.createElement('div'); probe.style.cssText = 'position:fixed;right:0;width:env(safe-area-inset-right)'; document.body.appendChild(probe); const sarPx = Math.round(probe.getBoundingClientRect().width); probe.remove();
+    $('#scheck').textContent = `Screen Check: window ${innerWidth}×${innerHeight} · screen ${screen.width}×${screen.height} · match ${d.m ? d.m.join('×') : (DUO.sw ? DUO.sw + '×' + DUO.sh : 'none')} · ${DUO.on ? DUO.pose + (DUO.seated ? ' seated' : '') : 'off'} · sar ${sarPx} · gap ${DUO.on ? DUO.gap : 0} · dpr ${devicePixelRatio} · posture ${duoPosture() || 'n/a'} · seen ${duoLS('duo.seen') ? 'yes' : 'no'}`; };
+  sc();
+  $$('[data-set]').forEach((g) => $$('button', g).forEach((b) => (b.onclick = () => { duoLS(g.dataset.set, b.dataset.v); $$('button', g).forEach((x) => x.classList.toggle('on', x === b)); duoKey = ''; duoApply(true); sc(); })));
+  $('#daysRow').onclick = () => go('#/days');
   let cur = lead == null ? S.defaultLead : lead;
   const save = async (v) => { const r = await run(() => api('set_lead', { days: v })); if (r) { S.me.lead_time_days = v; const p = person(S.me.id); if (p) p.lead_time_days = v; } };
   $('#useDef').onclick = () => { const on = S.me.lead_time_days != null; $('#useDef .sw').classList.toggle('on', on); $('#leadStep').classList.toggle('hidden', on); if (!on) { $('#leadVal').textContent = leadLabel(cur); save(cur); } else save(null); };
@@ -1787,6 +2050,7 @@ async function start() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkVersion(); refresh(); } });
 setInterval(() => { if (!document.hidden && S.me && route().view === 'home' && !$('.sheet')) refresh(); }, 60000);
 if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('/sw.js').catch(() => {});
+duoApply(true); duoKick();
 start();
 </script>
 </body>

@@ -78,6 +78,34 @@ const publicPerson = (p, names, avs = {}) => ({
   is_admin: p.is_admin, removed: p.removed, avatar_v: avs[p.id] || null,
 });
 
+// My Days: is a person free on a day / at an hour? (explicit day wins over the weekly pattern)
+const PART_OF = (h) => (h < 12 ? 'am' : h < 17 ? 'pm' : 'eve');
+function schedDayFree(sc, d) {
+  const x = sc.days && sc.days[d]; if (x) return x === 'free';
+  const parts = (sc.weekly || {})[new Date(d + 'T12:00:00Z').getUTCDay()] || [];
+  return parts.length < 3;
+}
+function schedHourFree(sc, d, h) {
+  const x = sc.days && sc.days[d]; if (x) return x === 'free';
+  return !((sc.weekly || {})[new Date(d + 'T12:00:00Z').getUTCDay()] || []).includes(PART_OF(h));
+}
+const schedSet = (sc) => sc && (Object.keys(sc.weekly || {}).length || Object.keys(sc.days || {}).length);
+// Counts only (never who): how many invitees' My Days say they're free, per day or per hour
+function freeCounts(e, invitees, scheds) {
+  const ss = invitees.map((p) => scheds[p]).filter(schedSet);
+  if (!ss.length) return null;
+  const out = { people: ss.length, days: {}, hours: {} };
+  if (e.state === 'planning' && e.range_start) {
+    const a = String(e.range_start).slice(0, 10), z = String(e.range_end).slice(0, 10);
+    for (let t = Date.parse(a + 'T12:00:00Z'); t <= Date.parse(z + 'T12:00:00Z'); t += 864e5) { const d = new Date(t).toISOString().slice(0, 10); out.days[d] = ss.filter((sc) => schedDayFree(sc, d)).length; }
+  }
+  if (e.grid_start != null && e.state === 'locked' && e.time_mode === 'tbd' && e.final_date) {
+    const d = String(e.final_date).slice(0, 10);
+    for (let h = e.grid_start; h < e.grid_end; h++) out.hours[`${d}@${String(h).padStart(2, '0')}`] = ss.filter((sc) => schedHourFree(sc, d, h)).length;
+  }
+  return out;
+}
+
 // Build the full event shape the app uses
 async function eventBundle(events) {
   if (!events.length) return [];
@@ -95,6 +123,9 @@ async function eventBundle(events) {
   ]);
   const propIds = (props || []).map((x) => x.id);
   const pvotes = propIds.length ? await sb(`huddle_proposal_votes?proposal_id=in.${inList(propIds)}&select=proposal_id,person_id,vote`) : [];
+  const invPeople = [...new Set((inv || []).map((x) => x.person_id))];
+  const schedRows = invPeople.length ? (await sb(`huddle_schedules?person_id=in.${inList(invPeople)}&select=person_id,weekly,days`)) || [] : [];
+  const scheds = Object.fromEntries(schedRows.map((x) => [x.person_id, x]));
   const optIds = (opts || []).map((o) => o.id);
   const votes = optIds.length ? await sb(`huddle_votes?option_id=in.${inList(optIds)}&select=option_id,person_id`) : [];
   return events.map((e) => {
@@ -108,6 +139,7 @@ async function eventBundle(events) {
     return {
       ...e, final_time: e.final_time ? String(e.final_time).slice(0, 5) : null,
       invitees: (inv || []).filter((x) => x.event_id === e.id).map((x) => x.person_id),
+      free: freeCounts(e, (inv || []).filter((x) => x.event_id === e.id).map((x) => x.person_id), scheds),
       rsvps: r, options: o, msg_count: m.length,
       proposals: (props || []).filter((x) => x.event_id === e.id).map((x) => ({
         id: x.id, kind: x.kind, day: x.day, time: x.time ? String(x.time).slice(0, 5) : null, time_mode: x.time_mode, reason: x.reason, added_by: x.added_by,
@@ -170,11 +202,12 @@ function gridHours(b) {
 }
 const slotDay = (sl) => sl.slice(0, 10), slotHour = (sl) => Number(sl.slice(11));
 const SLOT_RE = /^\d{4}-\d{2}-\d{2}@\d{2}$/;
+// Date first, then time: the grid opens only after the day is locked in, and only for that day
+const timeStage = (ev) => ev.grid_start != null && ev.state === 'locked' && ev.time_mode === 'tbd' && !!ev.final_date;
 function validSlot(ev, sl) {
   if (!SLOT_RE.test(sl)) return false;
   const d = slotDay(sl), h = slotHour(sl);
-  const a = String(ev.range_start).slice(0, 10), z = String(ev.range_end).slice(0, 10);
-  return d >= a && d <= z && h >= ev.grid_start && h < ev.grid_end;
+  return d === String(ev.final_date).slice(0, 10) && h >= ev.grid_start && h < ev.grid_end;
 }
 
 // ---------- proposals ----------
@@ -240,7 +273,7 @@ const handlers = {
   async boot(b, ctx) {
     const { me } = ctx;
     await sb(`huddle_sessions?token_hash=eq.${ctx.tokenHash}`, { method: 'PATCH', body: { last_seen: nowIso(), is_standalone: !!b.standalone } });
-    const [people, settings, avs] = await Promise.all([allPeople(), getSettings(), avatarVersions()]);
+    const [people, settings, avs, sched] = await Promise.all([allPeople(), getSettings(), avatarVersions(), sb(`huddle_schedules?person_id=eq.${q(me.id)}&select=weekly,days`)]);
     const names = await namesFor(me.id, people);
     const deps = (await sb('huddle_dependents?select=dependent_id,guardian_id')) || [];
     let events;
@@ -256,6 +289,7 @@ const handlers = {
       people: people.filter((p) => !p.removed).map((p) => publicPerson(p, names, avs)),
       dependents: deps.filter((d) => d.guardian_id === me.id).map((d) => d.dependent_id),
       default_lead_days: Number(settings.default_lead_days) || 21,
+      schedule: sched && sched[0] ? { weekly: sched[0].weekly || {}, days: sched[0].days || {} } : { weekly: {}, days: {} },
       events: await eventBundle(events),
     };
   },
@@ -295,8 +329,8 @@ const handlers = {
   // Time grid: replace my free hour slots for this event
   async avail_set(b, ctx) {
     const ev = await seeOrFail(b.event_id, ctx);
-    if (ev.state !== 'planning') fail(409, 'date_locked');
     if (ev.grid_start == null) fail(409, 'no_grid');
+    if (!timeStage(ev)) fail(409, ev.state === 'planning' ? 'pick_day_first' : 'time_locked');
     const slots = [...new Set((Array.isArray(b.slots) ? b.slots : []).map(String))].filter((sl) => validSlot(ev, sl)).sort().slice(0, 1200);
     await sb('huddle_avail?on_conflict=event_id,person_id', { method: 'POST', prefer: 'resolution=merge-duplicates', body: [{ event_id: ev.id, person_id: ctx.me.id, slots, updated_at: nowIso() }] });
     return { event: (await eventBundle([ev]))[0] };
@@ -306,12 +340,13 @@ const handlers = {
   async lock_slot(b, ctx) {
     const ev = await seeOrFail(b.event_id, ctx);
     if (!canManage(ev, ctx)) fail(403, 'not_allowed');
-    if (ev.state !== 'planning' || ev.grid_start == null) fail(409, 'date_locked');
+    if (ev.grid_start == null) fail(409, 'no_grid');
+    if (!timeStage(ev)) fail(409, ev.state === 'planning' ? 'pick_day_first' : 'time_locked');
     const sl = String(b.slot || '');
     if (!validSlot(ev, sl)) fail(400, 'bad_slot');
     const t = `${String(slotHour(sl)).padStart(2, '0')}:00`;
-    await sb(`huddle_events?id=eq.${ev.id}`, { method: 'PATCH', body: { state: 'locked', final_date: slotDay(sl), final_time: t, time_mode: 'set', updated_at: nowIso() } });
-    await systemLine(ev.id, ctx.me.id, `locked it in for ${fmtDayS(slotDay(sl))} at ${fmtTimeS(t)}`);
+    await sb(`huddle_events?id=eq.${ev.id}`, { method: 'PATCH', body: { final_time: t, time_mode: 'set', updated_at: nowIso() } });
+    await systemLine(ev.id, ctx.me.id, `locked in ${fmtTimeS(t)} as the time`);
     return { event: (await eventBundle([await getEvent(ev.id)]))[0] };
   },
 
@@ -378,7 +413,10 @@ const handlers = {
     const keep = ev.final_time ? String(ev.final_time).slice(0, 5) : null;
     const body = { state: 'locked', final_date: rows[0].day, final_time: t || keep, updated_at: nowIso() };
     if (t && ev.time_mode !== 'set') body.time_mode = 'set';
+    // Date first, then time: a range event with the time grid opens the grid for the locked day
+    if (ev.grid_start != null && !t) { body.final_time = null; body.time_mode = 'tbd'; }
     await sb(`huddle_events?id=eq.${ev.id}`, { method: 'PATCH', body });
+    if (ev.grid_start != null && !t) await systemLine(ev.id, ctx.me.id, `locked in ${fmtDayS(rows[0].day)}. Next: everyone picks their times`);
     return { event: (await eventBundle([await getEvent(ev.id)]))[0] };
   },
 
@@ -460,7 +498,11 @@ const handlers = {
     if (b.notes !== undefined) body.notes = clean(b.notes, 1000) || null;
     if (b.bring_list !== undefined) body.bring_list = !!b.bring_list;
     if (b.art_key !== undefined) body.art_key = clean(b.art_key, 30) || null;
-    if (b.grid !== undefined) { if (!ev.range_start || ev.state !== 'planning') fail(409, 'not_range'); Object.assign(body, gridHours(b)); }
+    if (b.grid !== undefined) {
+      if (!ev.range_start) fail(409, 'not_range');
+      if (!(ev.state === 'planning' || (ev.state === 'locked' && ev.time_mode === 'tbd'))) fail(409, 'time_locked');
+      Object.assign(body, gridHours(b));
+    }
     if (b.time_mode !== undefined) body.time_mode = oneOf(b.time_mode, TIME_MODES, 'bad_time_mode');
     const mode = body.time_mode || ev.time_mode;
     if (ev.state === 'locked') {
@@ -641,6 +683,18 @@ const handlers = {
     const updated_at = nowIso();
     await sb('huddle_avatars?on_conflict=person_id', { method: 'POST', prefer: 'resolution=merge-duplicates', body: [{ person_id: who, data, updated_at }] });
     return { person_id: who, avatar_v: updated_at };
+  },
+
+  // My Days: my own schedule (only I read it; it fills in my picks on range events and time grids)
+  async schedule_set(b, ctx) {
+    const weekly = {}, days = {};
+    const w = b.weekly && typeof b.weekly === 'object' ? b.weekly : {};
+    for (let i = 0; i < 7; i++) { const v = Array.isArray(w[i]) ? w[i] : Array.isArray(w[String(i)]) ? w[String(i)] : []; const parts = [...new Set(v)].filter((x) => ['am', 'pm', 'eve'].includes(x)); if (parts.length) weekly[i] = parts; }
+    const t = todayLocal(), min = new Date(Date.parse(t + 'T00:00:00Z') - 2 * 864e5).toISOString().slice(0, 10), max = new Date(Date.parse(t + 'T00:00:00Z') + 400 * 864e5).toISOString().slice(0, 10);
+    const d = b.days && typeof b.days === 'object' ? b.days : {};
+    for (const k of Object.keys(d).slice(0, 600)) if (DAY_RE.test(k) && k >= min && k <= max && ['free', 'busy'].includes(d[k])) days[k] = d[k];
+    await sb('huddle_schedules?on_conflict=person_id', { method: 'POST', prefer: 'resolution=merge-duplicates', body: [{ person_id: ctx.me.id, weekly, days, updated_at: nowIso() }] });
+    return { schedule: { weekly, days } };
   },
 
   async set_pin(b, ctx) {
